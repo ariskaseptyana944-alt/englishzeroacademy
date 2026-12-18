@@ -1,0 +1,2665 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EnglishZeroAcademy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =====================================================================
+       1. VARIABEL TEMA PINK SOFT & RESET DASAR
+       ===================================================================== */
+    :root {
+      --bg-cream: #FFF5F7;
+      --bg-soft-beige: #FFEBF0;
+      --accent-peach: #F28DA8;
+      --accent-peach-light: #F7A8BE;
+      --text-brown: #4A343A;
+      --text-muted: #8C6A73;
+      --card-white: #FFFFFF;
+      --border-soft: #F7D6DF;
+      --radius-card: 20px;
+      --shadow-soft: 0 6px 18px rgba(242, 141, 168, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #FFEBF0 0%, #FFF5F7 100%);
+      color: #4A343A;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* =====================================================================
+       2. FRAME PONSEL (MAX-WIDTH 430PX DI DESKTOP, FULL SCREEN DI MOBILE)
+       ===================================================================== */
+    .phone-frame {
+      width: 100%;
+      max-width: 430px;
+      height: 100vh;
+      max-height: 900px;
+      background-color: #FFF5F7;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(74, 52, 58, 0.14);
+    }
+
+    @media (min-width: 450px) {
+      .phone-frame {
+        height: 92vh;
+        border-radius: 34px;
+        border: 8px solid #4A343A;
+      }
+    }
+
+    /* =====================================================================
+       3. KONTAINER LAYAR (SHOW/HIDE)
+       ===================================================================== */
+    .app-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 18px 92px 18px;
+      scroll-behavior: smooth;
+    }
+
+    .app-content::-webkit-scrollbar {
+      width: 4px;
+    }
+    .app-content::-webkit-scrollbar-thumb {
+      background: #F28DA8;
+      border-radius: 99px;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =====================================================================
+       4. HEADER & TOMBOL KEMBALI
+       ===================================================================== */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .screen-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #4A343A;
+      line-height: 1.25;
+    }
+
+    .back-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background: var(--card-white);
+      color: #4A343A;
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-soft);
+      flex-shrink: 0;
+    }
+    .back-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* =====================================================================
+       5. KOMPONEN KARTU, BADGE, & TOMBOL
+       ===================================================================== */
+    .card {
+      background: var(--card-white);
+      border-radius: var(--radius-card);
+      padding: 16px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid var(--border-soft);
+      margin-bottom: 14px;
+    }
+
+    .card-soft {
+      background: #FFEBF0;
+      border-radius: var(--radius-card);
+      padding: 16px;
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 14px;
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, #F28DA8 0%, #F7A8BE 100%);
+      color: #FFFFFF;
+      border-radius: var(--radius-card);
+      padding: 18px;
+      box-shadow: 0 10px 22px rgba(242, 141, 168, 0.35);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .mascot-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      background: #FFF5F7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(74, 52, 58, 0.1);
+    }
+
+    .section-heading {
+      font-size: 15px;
+      font-weight: 700;
+      color: #4A343A;
+      margin: 16px 0 10px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 16px;
+      border: none;
+      background: linear-gradient(135deg, #F28DA8 0%, #F7A8BE 100%);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 14px rgba(242, 141, 168, 0.32);
+    }
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border-soft);
+      background: #FFEBF0;
+      color: #4A343A;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-danger-soft {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid #F1B1AE;
+      background: #FCE8E6;
+      color: #8C2623;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .btn-danger-soft:active {
+      transform: scale(0.97);
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-done { background: #E3F5E8; color: #2D7A46; }
+    .badge-todo { background: #FFEBF0; color: #4A343A; border: 1px solid var(--border-soft); }
+
+    /* =====================================================================
+       6. TO-DO LIST 2 KOLOM (SESUAI SKETSA)
+       ===================================================================== */
+    .todo-two-col {
+      display: grid;
+      grid-template-columns: 38% 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .todo-left-panel {
+      background: #FFEBF0;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-card);
+      padding: 14px 12px;
+      box-shadow: var(--shadow-soft);
+      position: sticky;
+      top: 0;
+    }
+
+    .todo-left-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #4A343A;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+
+    .todo-left-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      background: var(--card-white);
+      border: 1px dashed #F28DA8;
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+
+    .todo-right-panel {
+      background: var(--card-white);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-card);
+      padding: 14px 12px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .todo-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .todo-input-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .todo-input {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background: #FFF5F7;
+      color: #4A343A;
+      font-family: inherit;
+      font-size: 12px;
+      outline: none;
+    }
+    .todo-input:focus {
+      border-color: #F28DA8;
+    }
+
+    .todo-list-items {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .todo-item-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: #FFEBF0;
+      border: 1px solid var(--border-soft);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .todo-item-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: #F28DA8;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .todo-item-text {
+      flex: 1;
+      word-break: break-word;
+      color: #4A343A;
+    }
+
+    .todo-item-text.done {
+      text-decoration: line-through;
+      color: var(--text-muted);
+      opacity: 0.75;
+    }
+
+    .todo-item-del {
+      border: none;
+      background: transparent;
+      color: #C25E5A;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 6px;
+    }
+
+    /* =====================================================================
+       7. GRID 2 KOLOM ARENA GAME & LIST ITEM
+       ===================================================================== */
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+      width: 100%;
+    }
+
+    .game-card {
+      background: var(--card-white);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-card);
+      padding: 16px 12px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(242, 141, 168, 0.16);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .game-card:active {
+      transform: scale(0.96);
+    }
+    .game-icon {
+      font-size: 28px;
+      margin-bottom: 6px;
+    }
+    .game-card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #4A343A;
+    }
+    .game-card-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .list-item {
+      background: var(--card-white);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-card);
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      box-shadow: var(--shadow-soft);
+      color: #4A343A;
+    }
+    .list-item:active {
+      transform: scale(0.98);
+    }
+
+    .tts-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      background: #FFEBF0;
+      color: #4A343A;
+      cursor: pointer;
+      font-size: 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* =====================================================================
+       8. KOTAK FEEDBACK GAME & OPSI
+       ===================================================================== */
+    .quiz-option {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      border-radius: 14px;
+      border: 1px solid var(--border-soft);
+      background: var(--card-white);
+      color: #4A343A;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .quiz-option.selected-right {
+      background: #E3F5E8;
+      border-color: #4EA86A;
+      color: #215E34;
+    }
+    .quiz-option.selected-wrong {
+      background: #FCE8E6;
+      border-color: #D9534F;
+      color: #9C2B28;
+    }
+
+    .game-feedback-box {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 13px;
+      line-height: 1.5;
+      font-weight: 500;
+    }
+    .feedback-right {
+      background: #E3F5E8;
+      border: 1px solid #9CD3AE;
+      color: #1F5B32;
+    }
+    .feedback-wrong {
+      background: #FCE8E6;
+      border: 1px solid #F1B1AE;
+      color: #8C2623;
+    }
+
+    .word-chip {
+      display: inline-block;
+      padding: 8px 12px;
+      margin: 4px;
+      border-radius: 12px;
+      background: #FFEBF0;
+      border: 1px solid var(--border-soft);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #4A343A;
+    }
+
+    /* =====================================================================
+       9. TABEL BANK KOSAKATA
+       ===================================================================== */
+    .vocab-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .vocab-table th {
+      text-align: left;
+      padding: 8px 6px;
+      border-bottom: 2px solid var(--border-soft);
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .vocab-table td {
+      padding: 9px 6px;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: middle;
+    }
+
+    /* =====================================================================
+       10. READING, WAVEFORM & TINJAU BACAAN
+       ===================================================================== */
+    .story-word {
+      display: inline-block;
+      padding: 2px 5px;
+      margin: 1px 1px;
+      border-radius: 6px;
+      transition: background 0.2s ease;
+    }
+    .word-green { background: #D4F0DC; color: #1E5A31; }
+    .word-yellow { background: #FFF0C2; color: #7C5800; }
+    .word-red { background: #FADBD8; color: #8B2623; }
+
+    #mic-waveform {
+      width: 100%;
+      height: 70px;
+      background: #FFEBF0;
+      border-radius: 14px;
+      border: 1px solid var(--border-soft);
+      display: block;
+      margin: 10px 0;
+    }
+
+    /* Tambahan style untuk Reading 3 Layar (Gelombang, Tinjau Salah/Kurang, Detail Kata) */
+    .reading-subscreen {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+    .reading-subscreen.active {
+      display: block;
+    }
+
+    .waveform-stage {
+      background: #FFEBF0;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-card);
+      padding: 18px 14px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .missed-word-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .missed-word-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #FFEBF0;
+      border: 1px solid var(--border-soft);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .missed-word-item:active {
+      transform: scale(0.98);
+    }
+
+    .detail-word-card {
+      background: var(--card-white);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-card);
+      padding: 24px 18px;
+      text-align: center;
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 14px;
+    }
+
+    .detail-word-big {
+      font-size: 28px;
+      font-weight: 800;
+      color: #4A343A;
+      margin: 10px 0 8px 0;
+      line-height: 1.3;
+    }
+
+    /* =====================================================================
+       11. BOTTOM NAVIGATION BAR (4 TAB - CLEAN OUTLINE STYLE)
+       ===================================================================== */
+    .bottom-nav {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 68px;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border-soft);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      align-items: center;
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px)) 4px;
+      z-index: 20;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: rgba(74, 52, 58, 0.52);
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 500;
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      height: 100%;
+      padding: 4px 2px;
+      min-width: 0;
+      text-align: center;
+      white-space: nowrap;
+      transition: color 0.18s ease, transform 0.12s ease;
+    }
+    .nav-item:active {
+      transform: scale(0.95);
+    }
+    .nav-item.active {
+      color: #F28DA8;
+      background: transparent;
+      font-weight: 700;
+    }
+    .nav-icon {
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-icon svg {
+      width: 21px;
+      height: 21px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .nav-item.active .nav-icon svg {
+      stroke-width: 2.1;
+    }
+    .nav-item span:last-child {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <main class="app-content" id="app-content">
+
+      <!-- =================================================================
+           LAYAR 1: BERANDA
+           ================================================================= -->
+      <section id="screen-beranda" class="screen active">
+        <div class="top-header">
+          <div>
+            <div style="font-size:12px;color:var(--text-muted);font-weight:600;">Selamat datang di</div>
+            <div class="screen-title">EnglishZeroAcademy</div>
+          </div>
+          <div class="mascot-avatar" style="width:42px;height:42px;font-size:24px;">🐰</div>
+        </div>
+
+        <div class="hero-card">
+          <div class="mascot-avatar" aria-label="Ivy si kelinci berkacamata memegang buku dan pensil">
+            <svg viewBox="0 0 64 64" width="46" height="46" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Aksen kilau kecil -->
+              <path d="M10 15l1.1 2.4L13.5 18.5l-2.4 1.1L10 22l-1.1-2.4L6.5 18.5l2.4-1.1L10 15z" fill="#F28DA8" opacity="0.8"/>
+              <circle cx="53" cy="14" r="2" fill="#F7A8BE"/>
+              <!-- Telinga kelinci -->
+              <ellipse cx="23.5" cy="15.5" rx="5.2" ry="11.5" transform="rotate(-10 23.5 15.5)" fill="#FFFFFF" stroke="#4A343A" stroke-width="1.9"/>
+              <ellipse cx="23.5" cy="16" rx="2.5" ry="7" transform="rotate(-10 23.5 16)" fill="#F7C6D4"/>
+              <ellipse cx="38.5" cy="15.5" rx="5.2" ry="11.5" transform="rotate(10 38.5 15.5)" fill="#FFFFFF" stroke="#4A343A" stroke-width="1.9"/>
+              <ellipse cx="38.5" cy="16" rx="2.5" ry="7" transform="rotate(10 38.5 16)" fill="#F7C6D4"/>
+              <!-- Kepala -->
+              <ellipse cx="31" cy="33" rx="16" ry="12.8" fill="#FFFFFF" stroke="#4A343A" stroke-width="1.9"/>
+              <!-- Pipi merona -->
+              <ellipse cx="20.5" cy="36.2" rx="3.2" ry="1.9" fill="#F7A8BE" opacity="0.75"/>
+              <ellipse cx="41.5" cy="36.2" rx="3.2" ry="1.9" fill="#F7A8BE" opacity="0.75"/>
+              <!-- Kacamata bulat -->
+              <circle cx="24.8" cy="31.5" r="4.8" fill="#FFF5F7" fill-opacity="0.45" stroke="#4A343A" stroke-width="1.8"/>
+              <circle cx="37.2" cy="31.5" r="4.8" fill="#FFF5F7" fill-opacity="0.45" stroke="#4A343A" stroke-width="1.8"/>
+              <path d="M29.6 31.5h2.8" stroke="#4A343A" stroke-width="1.8" stroke-linecap="round"/>
+              <!-- Mata & senyum -->
+              <circle cx="24.8" cy="31.5" r="1.7" fill="#4A343A"/>
+              <circle cx="25.4" cy="30.9" r="0.6" fill="#FFFFFF"/>
+              <circle cx="37.2" cy="31.5" r="1.7" fill="#4A343A"/>
+              <circle cx="37.8" cy="30.9" r="0.6" fill="#FFFFFF"/>
+              <ellipse cx="31" cy="34.8" rx="1.5" ry="1" fill="#F28DA8"/>
+              <path d="M27.6 37.8c1.4 1.6 5.4 1.6 6.8 0" stroke="#4A343A" stroke-width="1.7" stroke-linecap="round"/>
+              <!-- Badan & buku -->
+              <path d="M20.5 45.5c2 8 19 8 21 0" fill="#FFEBF0" stroke="#4A343A" stroke-width="1.9" stroke-linecap="round"/>
+              <rect x="20" y="45" width="21" height="11.5" rx="2.2" fill="#F28DA8" stroke="#4A343A" stroke-width="1.8"/>
+              <line x1="30.5" y1="45" x2="30.5" y2="56.5" stroke="#FFF5F7" stroke-width="1.5"/>
+              <path d="M23.2 49h4.4M23.2 52h3.2M33.5 49h4.4M33.5 52h3.2" stroke="#FFF5F7" stroke-width="1.3" stroke-linecap="round"/>
+              <!-- Pensil di sisi kanan -->
+              <g transform="rotate(24 47 44)">
+                <rect x="44.8" y="36" width="4.4" height="14" rx="1" fill="#F7A8BE" stroke="#4A343A" stroke-width="1.5"/>
+                <path d="M44.8 36l2.2-4.2 2.2 4.2z" fill="#FFEBF0" stroke="#4A343A" stroke-width="1.4" stroke-linejoin="round"/>
+                <path d="M46.3 33.1h1.4" stroke="#4A343A" stroke-width="1.4" stroke-linecap="round"/>
+                <rect x="44.8" y="49.5" width="4.4" height="2.6" rx="0.8" fill="#F28DA8" stroke="#4A343A" stroke-width="1.3"/>
+              </g>
+              <!-- Tangan kecil memegang buku & pensil -->
+              <circle cx="21" cy="49.5" r="2.8" fill="#FFFFFF" stroke="#4A343A" stroke-width="1.6"/>
+              <circle cx="43.5" cy="48.5" r="2.8" fill="#FFFFFF" stroke="#4A343A" stroke-width="1.6"/>
+            </svg>
+          </div>
+          <div>
+            <div style="font-size:16px;font-weight:800;">Halo, Aku Ivy!</div>
+            <div style="font-size:13px;opacity:0.95;margin-top:2px;">Siap belajar bahasa Inggris bareng hari ini?</div>
+          </div>
+        </div>
+
+        <div class="section-heading">
+          <span>To-Do List Belajar</span>
+          <span id="beranda-todo-badge" class="badge badge-done">0 / 0 Selesai</span>
+        </div>
+        <div class="list-item" onclick="switchScreen('screen-todo', 'nav-beranda')">
+          <div>
+            <div style="font-size:14px;font-weight:700;">Buka To-Do List</div>
+            <div style="font-size:12px;color:var(--text-muted);">Simpan progress belajarmu di sini</div>
+          </div>
+          <span class="badge badge-todo">Buka →</span>
+        </div>
+
+        <div class="section-heading">
+          <span>Arena Game</span>
+          <span style="font-size:11px;color:var(--text-muted);">4 Mode Seru</span>
+        </div>
+        <div class="game-grid">
+          <div class="game-card" onclick="openQuizGame()">
+            <div class="game-icon">❓</div>
+            <div class="game-card-title">Tebak-tebakan</div>
+            <div class="game-card-sub">Pilihan ganda cepat</div>
+          </div>
+          <div class="game-card" onclick="openBuildGame()">
+            <div class="game-icon">🧩</div>
+            <div class="game-card-title">Rakit Kalimat</div>
+            <div class="game-card-sub">Susun kata tepat</div>
+          </div>
+          <div class="game-card" onclick="openListenGame()">
+            <div class="game-icon">🎧</div>
+            <div class="game-card-title">Tantangan Dengar</div>
+            <div class="game-card-sub">Dengar & pilih</div>
+          </div>
+          <div class="game-card" onclick="openDetectiveGame()">
+            <div class="game-icon">🕵️</div>
+            <div class="game-card-title">Detektif Grammar</div>
+            <div class="game-card-sub">Cari kata salah</div>
+          </div>
+        </div>
+
+        <div class="card-soft" onclick="switchScreen('screen-materi', 'nav-materi')" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
+          <div>
+            <div style="font-size:14px;font-weight:800;">Praktek Grammar</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Pelajari 4 kelompok materi lengkap</div>
+          </div>
+          <span style="font-size:20px;">📘</span>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           LAYAR BARU: TO-DO LIST (TERPISAH DARI READING, LAYOUT 2 KOLOM)
+           ================================================================= -->
+      <section id="screen-todo" class="screen">
+        <div class="top-header">
+          <button class="back-btn" onclick="switchScreen('screen-beranda', 'nav-beranda')">←</button>
+          <div class="screen-title">To-Do List</div>
+          <div style="width:38px;"></div>
+        </div>
+
+        <div class="todo-two-col">
+          <!-- Kolom Kiri: Judul + Catatan "simpan progress disini" -->
+          <aside class="todo-left-panel">
+            <div class="todo-left-title">To-Do List</div>
+            <div class="todo-left-note">simpan progress disini</div>
+            <div id="todo-progress-summary" class="badge badge-done" style="display:inline-block;">0 / 0 selesai</div>
+          </aside>
+
+          <!-- Kolom Kanan: Tombol Tambah & Hapus + Daftar Checkbox -->
+          <div class="todo-right-panel">
+            <div class="todo-input-row">
+              <input id="todo-input" type="text" class="todo-input" placeholder="Contoh: hafal verb..." onkeydown="if(event.key==='Enter') addTodoItem()" />
+            </div>
+            <div class="todo-actions">
+              <button class="btn-primary" style="padding:9px 10px;font-size:12px;border-radius:12px;" onclick="addTodoItem()">+ Tambah</button>
+              <button class="btn-danger-soft" onclick="deleteCompletedTodos()">🗑 Hapus</button>
+            </div>
+            <div id="todo-list-container" class="todo-list-items"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           LAYAR 2: MATERI (4 KELOMPOK)
+           ================================================================= -->
+      <section id="screen-materi" class="screen">
+        <div class="top-header">
+          <div class="screen-title">Materi Grammar</div>
+          <span class="badge badge-done">4 Kelompok</span>
+        </div>
+
+        <div class="list-item" onclick="switchScreen('screen-submateri', 'nav-materi')">
+          <div>
+            <div style="font-size:14px;font-weight:700;">1. Parts of Speech</div>
+            <div style="font-size:12px;color:var(--text-muted);">10 topik dasar + Articles, To Be, Modals</div>
+          </div>
+          <span>→</span>
+        </div>
+
+        <div class="list-item" onclick="switchScreen('screen-submateri-structure', 'nav-materi')">
+          <div>
+            <div style="font-size:14px;font-weight:700;">2. Sentence Structure</div>
+            <div style="font-size:12px;color:var(--text-muted);">5 topik pola & struktur kalimat</div>
+          </div>
+          <span>→</span>
+        </div>
+
+        <div class="list-item" onclick="switchScreen('screen-submateri-clause', 'nav-materi')">
+          <div>
+            <div style="font-size:14px;font-weight:700;">3. Clause & Tense Grammar</div>
+            <div style="font-size:12px;color:var(--text-muted);">5 topik klausa, passive & speech</div>
+          </div>
+          <span>→</span>
+        </div>
+
+        <div class="list-item" onclick="switchScreen('screen-submateri-tenses', 'nav-materi')">
+          <div>
+            <div style="font-size:14px;font-weight:700;">4. Tenses Dasar</div>
+            <div style="font-size:12px;color:var(--text-muted);">6 tenses utama bahasa Inggris</div>
+          </div>
+          <span>→</span>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           LAYAR 3A: SUB-MATERI PARTS OF SPEECH (10 TOPIK)
+           ================================================================= -->
+      <section id="screen-submateri" class="screen">
+        <div class="top-header">
+          <button class="back-btn" onclick="switchScreen('screen-materi', 'nav-materi')">←</button>
+          <div class="screen-title">Parts of Speech</div>
+          <div style="width:38px;"></div>
+        </div>
+        <div id="submateri-pos-list"></div>
+      </section>
+
+      <!-- =================================================================
+           LAYAR 3B: SUB-MATERI SENTENCE STRUCTURE (5 TOPIK)
+           ================================================================= -->
+      <section id="screen-submateri-structure" class="screen">
+        <div class="top-header">
+          <button class="back-btn" onclick="switchScreen('screen-materi', 'nav-materi')">←</button>
+          <div class="screen-title">Sentence Structure</div>
+          <div style="width:38px;"></div>
+        </div>
+        <div id="submateri-structure-list"></div>
+      </section>
+
+      <!-- =================================================================
+           LAYAR 3C: SUB-MATERI CLAUSE & TENSE GRAMMAR (5 TOPIK)
+           ================================================================= -->
+      <section id="screen-submateri-clause" class="screen">
+        <div class="top-header">
+          <button class="back-btn" onclick="switchScreen('screen-materi', 'nav-materi')">←</button>
+          <div class="screen-title">Clause & Tense</div>
+          <div style="width:38px;"></div>
+        </div>
+        <div id="submateri-clause-list"></div>
+      </section>
+
+      <!-- =================================================================
+           LAYAR 3D: SUB-MATERI TENSES DASAR (6 TOPIK - ALUR 2 LAYAR)
+           ================================================================= -->
+      <section id="screen-submateri-tenses" class="screen">
+        <div class="top-header">
+          <button class="back-btn" onclick="switchScreen('screen-materi', 'nav-materi')">←</button>
+          <div class="screen-title">Tenses Dasar</div>
+          <div style="width:38px;"></div>
+        </div>
+        <div id="submateri-tenses-list"></div>
+      </section>
+
+      <!-- =================================================================
+           LAYAR 4: DETAIL MATERI (PENGERTIAN, KESIMPULAN, CONTOH + TTS)
+           ================================================================= -->
+      <section id="screen-detail-materi" class="screen">
+        <div class="top-header">
+          <button class="back-btn" id="detail-back-btn" onclick="switchScreen('screen-submateri', 'nav-materi')">←</button>
+          <div class="screen-title" id="detail-title">Noun</div>
+          <div style="width:38px;"></div>
+        </div>
+
+        <div class="card-soft" style="display:flex;align-items:center;gap:12px;">
+          <div style="font-size:30px;">🐰</div>
+          <div id="detail-bubble" style="font-size:13px;font-weight:700;">Yuk belajar bersama Ivy!</div>
+        </div>
+
+        <div class="card">
+          <div style="font-size:13px;font-weight:800;margin-bottom:6px;color:var(--accent-peach);">Pengertian</div>
+          <p id="detail-desc" style="font-size:13px;line-height:1.55;"></p>
+        </div>
+
+        <div class="card">
+          <div style="font-size:13px;font-weight:800;margin-bottom:6px;color:var(--accent-peach);">Kesimpulan</div>
+          <p id="detail-summary" style="font-size:13px;line-height:1.55;"></p>
+        </div>
+
+        <div class="card">
+          <div style="font-size:13px;font-weight:800;margin-bottom:10px;color:var(--accent-peach);">Contoh</div>
+          <div id="detail-examples"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           LAYAR 5A: BANK KOSAKATA (7 KATEGORI)
+           ================================================================= -->
+      <section id="screen-vocab" class="screen">
+        <div class="top-header">
+          <div class="screen-title">Bank Kosakata</div>
+          <span class="badge badge-done">7 Kategori</span>
+        </div>
+        <div id="vocab-categories-list"></div>
+      </section>
+
+      <!-- =================================================================
+           LAYAR 5B: VERB (PILIHAN REGULAR / IRREGULAR)
+           ================================================================= -->
+      <section id="screen-vocab-verb" class="screen">
+        <div class="top-header">
+          <button class="back-btn" onclick="switchScreen('screen-vocab', 'nav-vocab')">←</button>
+          <div class="screen-title">Verb (Kata Kerja)</div>
+          <div style="width:38px;"></div>
+        </div>
+
+        <div class="list-item" onclick="openVerbTable('regular')">
+          <div>
+            <div style="font-size:15px;font-weight:700;">1. Regular Verb</div>
+            <div style="font-size:12px;color:var(--text-muted);">Beraturan (V2/V3 akhiran -ed)</div>
+          </div>
+          <span>→</span>
+        </div>
+        <div class="list-item" onclick="openVerbTable('irregular')">
+          <div>
+            <div style="font-size:15px;font-weight:700;">2. Irregular Verb</div>
+            <div style="font-size:12px;color:var(--text-muted);">Tidak beraturan (perubahan khusus)</div>
+          </div>
+          <span>→</span>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           LAYAR 5C: TABEL VERB (V1 / V2 / V3 / ARTI / TTS)
+           ================================================================= -->
+      <section id="screen-vocab-verb-table" class="screen">
+        <div class="top-header">
+          <button class="back-btn" onclick="switchScreen('screen-vocab-verb', 'nav-vocab')">←</button>
+          <div class="screen-title" id="verb-table-title">Regular Verb</div>
+          <div style="width:38px;"></div>
+        </div>
+
+        <div class="card" style="padding:12px;overflow-x:auto;">
+          <table class="vocab-table">
+            <thead>
+              <tr>
+                <th>V1</th>
+                <th>V2</th>
+                <th>V3</th>
+                <th>Arti</th>
+                <th>TTS</th>
+              </tr>
+            </thead>
+            <tbody id="vocab-verb-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           LAYAR 5D: DETAIL KATEGORI KOSAKATA (NOUN S.D. PRONOUN)
+           ================================================================= -->
+      <section id="screen-vocab-cat-detail" class="screen">
+        <div class="top-header">
+          <button class="back-btn" onclick="switchScreen('screen-vocab', 'nav-vocab')">←</button>
+          <div class="screen-title" id="vocab-cat-title">Noun</div>
+          <div style="width:38px;"></div>
+        </div>
+        <div class="card-soft">
+          <p id="vocab-cat-desc" style="font-size:13px;line-height:1.5;"></p>
+        </div>
+        <div class="card" id="vocab-cat-items"></div>
+      </section>
+
+      <!-- =================================================================
+           LAYAR 6: READING & LISTENING (BERSIH TANPA TO-DO LIST)
+           ================================================================= -->
+      <section id="screen-reading" class="screen">
+        <!-- TAMPILAN UTAMA READING -->
+        <div id="reading-view-main" class="reading-subscreen active">
+          <div class="top-header">
+            <div class="screen-title">Reading & Listening</div>
+          </div>
+
+          <div class="card-soft">
+            <label for="story-select" style="font-size:12px;font-weight:700;display:block;margin-bottom:6px;">Pilih Cerita:</label>
+            <select id="story-select" onchange="changeStory()" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--border-soft);background:#fff;font-family:inherit;color:var(--text-brown);font-weight:600;">
+              <option value="0">1. Ivy's Morning Routine</option>
+              <option value="1">2. A Sunny Day at the Park</option>
+            </select>
+          </div>
+
+          <div class="card">
+            <div id="story-text-container" style="font-size:15px;line-height:1.8;font-weight:500;"></div>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
+              <button class="btn-primary" id="tts-play-btn" onclick="togglePlayStory()">▶ Putar Suara (TTS)</button>
+              <div id="inline-wave-container" style="display:none;background:#FFEBF0;border:1px solid var(--border-soft);border-radius:14px;padding:10px;">
+                <canvas id="mic-waveform" style="height:64px;margin:0;"></canvas>
+                <div id="wave-live-transcript" style="font-size:12px;color:var(--text-muted);margin-top:6px;line-height:1.4;">Mendengarkan...</div>
+              </div>
+              <button class="btn-primary" id="mic-btn" onclick="toggleMicRecording()">🎤 Mulai Rekam Suara</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="font-size:13px;font-weight:800;margin-bottom:4px;">Hasil Rekaman &amp; Tes Bacaan</div>
+            <div id="mic-status" style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">Tekan tombol di atas untuk mulai merekam.</div>
+            <div id="reading-detection-box" style="background:#FFEBF0;border:1px solid var(--border-soft);border-radius:14px;padding:10px 12px;margin-bottom:8px;">
+              <div style="font-size:12px;font-weight:700;margin-bottom:4px;color:var(--text-brown);">Deteksi Bacaan Pengguna</div>
+              <div id="reading-detection-text" style="font-size:12px;color:var(--text-muted);line-height:1.5;">Hasil deteksi ucapan akan muncul di sini setelah Anda mulai membaca.</div>
+            </div>
+            <div id="reading-review-box" style="background:var(--card-white);border:1px solid var(--border-soft);border-radius:14px;padding:10px 12px;margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                <div style="font-size:12px;font-weight:700;color:var(--text-brown);">Tinjauan Bacaan</div>
+                <span id="reading-accuracy-badge" class="badge badge-todo">Akurasi: -</span>
+              </div>
+              <div id="reading-review-summary" style="font-size:12px;color:var(--text-muted);line-height:1.5;">Mulai rekam suara untuk melihat ringkasan dan akurasi bacaan Anda.</div>
+              <button id="open-review-list-btn" class="btn-secondary" style="margin-top:10px;display:none;" onclick="openReadingReviewScreen()">🔍 Tinjau Kotak Kata →</button>
+            </div>
+            <div style="margin-top:8px;font-size:12px;display:flex;gap:10px;justify-content:center;">
+              <span><span class="story-word word-green">Hijau</span> Benar</span>
+              <span><span class="story-word word-yellow">Kuning</span> Sedang</span>
+              <span><span class="story-word word-red">Merah</span> Salah</span>
+            </div>
+          </div>
+
+          <div class="card" style="display: none;">
+            <div style="font-size:13px;font-weight:800;margin-bottom:8px;">Cek Kalimat (LanguageTool)</div>
+            <textarea id="lt-input" rows="2" placeholder="Ketik kalimat bahasa Inggris untuk diperiksa..." style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--border-soft);font-family:inherit;font-size:13px;resize:none;margin-bottom:8px;"></textarea>
+            <button class="btn-secondary" onclick="checkLanguageTool()">🔍 Periksa Kalimat</button>
+            <div id="lt-result" style="font-size:12px;margin-top:10px;line-height:1.5;color:var(--text-brown);"></div>
+          </div>
+        </div>
+
+        <!-- LAYAR 2: TINJAU KATA BERWARNA (CHIP) -->
+        <div id="reading-view-review" class="reading-subscreen">
+          <div class="top-header">
+            <button class="back-btn" onclick="showReadingSubView('reading-view-main')">←</button>
+            <div class="screen-title">Tinjau Bacaan</div>
+            <div style="width:38px;"></div>
+          </div>
+          <div class="card-soft">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div style="font-size:13px;font-weight:800;">Ringkasan Akurasi</div>
+              <span id="review-screen-badge" class="badge badge-done">0%</span>
+            </div>
+            <div id="review-screen-summary" style="font-size:12px;color:var(--text-muted);margin-top:6px;">Belum ada kata untuk ditinjau.</div>
+          </div>
+          <div class="card">
+            <div style="font-size:13px;font-weight:800;margin-bottom:4px;">Hasil Kata Berwarna</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">Ketuk kotak kata berwarna <strong>kuning</strong> atau <strong>merah</strong> untuk membuka detail &amp; TTS.</div>
+            <div id="missed-words-container" style="line-height:2.2;"></div>
+          </div>
+        </div>
+
+        <!-- LAYAR 3: DETAIL KATA / FRASA -->
+        <div id="reading-view-detail" class="reading-subscreen">
+          <div class="top-header">
+            <button class="back-btn" onclick="showReadingSubView('reading-view-review')">←</button>
+            <div class="screen-title">Detail Kata</div>
+            <div style="width:38px;"></div>
+          </div>
+          <div class="detail-word-card">
+            <span id="detail-word-status" class="badge badge-todo">Perlu Latihan</span>
+            <div id="detail-word-text" class="detail-word-big">woke up early</div>
+            <div id="detail-word-note" style="font-size:13px;color:var(--text-muted);line-height:1.5;margin-bottom:16px;">Dengarkan contoh pengucapan yang benar lalu ulangi bacaanmu.</div>
+            <button class="btn-primary" id="detail-word-tts-btn" onclick="speakDetailWord()">🔊 Putar Pengucapan (TTS)</button>
+          </div>
+          <button class="btn-secondary" onclick="showReadingSubView('reading-view-review')">← Kembali ke Daftar Tinjauan</button>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           LAYAR GAME 1: TEBAK-TEBAKAN
+           ================================================================= -->
+      <section id="screen-game-quiz" class="screen">
+        <div class="top-header">
+          <button class="back-btn" onclick="switchScreen('screen-beranda', 'nav-beranda')">←</button>
+          <div class="screen-title">Tebak-tebakan</div>
+          <div id="quiz-score" class="badge badge-done">Skor: 0 / 10</div>
+        </div>
+
+        <div class="card">
+          <div id="quiz-progress" style="font-size:12px;color:var(--text-muted);font-weight:600;margin-bottom:8px;">Soal 1 / 10</div>
+          <div id="quiz-question" style="font-size:15px;font-weight:700;margin-bottom:14px;line-height:1.5;"></div>
+          <div id="quiz-options"></div>
+          <div id="quiz-feedback" class="game-feedback-box"></div>
+          <button id="quiz-next-btn" class="btn-primary" style="display:none;margin-top:12px;" onclick="nextQuizQuestion()">Soal Berikutnya →</button>
+        </div>
+        <button class="btn-secondary" onclick="openQuizGame()">🔄 Ganti Soal / Acak Ulang</button>
+      </section>
+
+      <!-- =================================================================
+           LAYAR GAME 2: RAKIT KALIMAT
+           ================================================================= -->
+      <section id="screen-game-build" class="screen">
+        <div class="top-header">
+          <button class="back-btn" onclick="switchScreen('screen-beranda', 'nav-beranda')">←</button>
+          <div class="screen-title">Rakit Kalimat</div>
+          <div id="build-progress" class="badge badge-done">1 / 10</div>
+        </div>
+
+        <div class="card">
+          <div style="font-size:12px;color:var(--text-muted);font-weight:600;">Terjemahan target:</div>
+          <div id="build-hint" style="font-size:14px;font-weight:700;margin:6px 0 12px 0;"></div>
+
+          <div id="build-answer-area" style="min-height:48px;padding:8px;border-radius:14px;background:#FFEBF0;border:1px dashed #F28DA8;margin-bottom:12px;"></div>
+          <div id="build-pool-area" style="margin-bottom:12px;"></div>
+
+          <div style="display:flex;gap:8px;">
+            <button class="btn-secondary" onclick="resetBuildSelection()">Reset Kata</button>
+            <button class="btn-primary" onclick="checkBuildSentence()">Cek Jawaban</button>
+          </div>
+          <div id="build-feedback" class="game-feedback-box"></div>
+          <button id="build-next-btn" class="btn-primary" style="display:none;margin-top:12px;" onclick="nextBuildSentence()">Kalimat Berikutnya →</button>
+        </div>
+        <button class="btn-secondary" onclick="openBuildGame()">🔄 Ganti Soal / Acak Ulang</button>
+      </section>
+
+      <!-- =================================================================
+           LAYAR GAME 3: TANTANGAN DENGAR
+           ================================================================= -->
+      <section id="screen-game-listen" class="screen">
+        <div class="top-header">
+          <button class="back-btn" onclick="switchScreen('screen-beranda', 'nav-beranda')">←</button>
+          <div class="screen-title">Tantangan Dengar</div>
+          <div id="listen-score" class="badge badge-done">Skor: 0 / 10</div>
+        </div>
+
+        <div class="card">
+          <div id="listen-progress" style="font-size:12px;color:var(--text-muted);font-weight:600;margin-bottom:10px;">Soal 1 / 10</div>
+          <button class="btn-primary" onclick="playListenAudio()" style="margin-bottom:14px;">🔊 Putar Audio Target</button>
+          <div id="listen-options"></div>
+          <div id="listen-feedback" class="game-feedback-box"></div>
+          <button id="listen-next-btn" class="btn-primary" style="display:none;margin-top:12px;" onclick="nextListenQuestion()">Soal Berikutnya →</button>
+        </div>
+        <button class="btn-secondary" onclick="openListenGame()">🔄 Ganti Soal / Acak Ulang</button>
+      </section>
+
+      <!-- =================================================================
+           LAYAR GAME 4: DETEKTIF GRAMMAR
+           ================================================================= -->
+      <section id="screen-game-detective" class="screen">
+        <div class="top-header">
+          <button class="back-btn" onclick="switchScreen('screen-beranda', 'nav-beranda')">←</button>
+          <div class="screen-title">Detektif Grammar</div>
+          <div id="detective-score" class="badge badge-done">Skor: 0 / 10</div>
+        </div>
+
+        <div class="card">
+          <div id="detective-progress" style="font-size:12px;color:var(--text-muted);font-weight:600;margin-bottom:6px;">Kasus 1 / 10</div>
+          <div style="font-size:13px;color:var(--text-muted);margin-bottom:10px;">Ketuk kata yang <strong>kurang tepat</strong> pada kalimat berikut:</div>
+          <div id="detective-sentence" style="line-height:2.2;margin-bottom:10px;"></div>
+          <div id="detective-feedback" class="game-feedback-box"></div>
+          <button id="detective-next-btn" class="btn-primary" style="display:none;margin-top:12px;" onclick="nextDetectiveCase()">Kasus Berikutnya →</button>
+        </div>
+        <button class="btn-secondary" onclick="openDetectiveGame()">🔄 Ganti Soal / Acak Ulang</button>
+      </section>
+
+    </main>
+
+    <!-- ===================================================================
+         BOTTOM NAVIGATION BAR (4 TAB)
+         =================================================================== -->
+    <nav class="bottom-nav">
+      <button id="nav-beranda" class="nav-item active" onclick="switchScreen('screen-beranda', 'nav-beranda')">
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 10.5L12 3l9 7.5"></path>
+            <path d="M5 9.5V19a1.5 1.5 0 0 0 1.5 1.5H10v-5.5h4V20.5h3.5A1.5 1.5 0 0 0 19 19V9.5"></path>
+          </svg>
+        </span>
+        <span>Beranda</span>
+      </button>
+      <button id="nav-materi" class="nav-item" onclick="switchScreen('screen-materi', 'nav-materi')">
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v17H6.5A2.5 2.5 0 0 0 4 22V5.5z"></path>
+            <path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v17h5.5a2.5 2.5 0 0 1 2.5 2V5.5z"></path>
+          </svg>
+        </span>
+        <span>Materi</span>
+      </button>
+      <button id="nav-reading" class="nav-item" onclick="switchScreen('screen-reading', 'nav-reading')">
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 13a8 8 0 0 1 16 0"></path>
+            <rect x="3" y="13" width="4" height="7" rx="2"></rect>
+            <rect x="17" y="13" width="4" height="7" rx="2"></rect>
+          </svg>
+        </span>
+        <span>Reading</span>
+      </button>
+      <button id="nav-vocab" class="nav-item" onclick="switchScreen('screen-vocab', 'nav-vocab')">
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 4h4v16H4z"></path>
+            <path d="M10 4h4v16h-4z"></path>
+            <path d="M16 5.5l4-1v15l-4 1z"></path>
+          </svg>
+        </span>
+        <span>Bank Kosakata</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. NAVIGASI LAYAR (switchScreen)
+       ===================================================================== */
+    function switchScreen(screenId, navId = null) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById(screenId);
+      if (target) target.classList.add('active');
+
+      if (navId) {
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        const navBtn = document.getElementById(navId);
+        if (navBtn) navBtn.classList.add('active');
+      }
+
+      const content = document.getElementById('app-content');
+      if (content) content.scrollTop = 0;
+    }
+
+    /* =====================================================================
+       2. TEXT-TO-SPEECH (Web Speech API dengan Fallback Aman)
+       ===================================================================== */
+    function speakText(text, onEndCallback = null) {
+      try {
+        if (!('speechSynthesis' in window)) {
+          if (onEndCallback) onEndCallback();
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'en-US';
+        utter.rate = 0.92;
+        if (onEndCallback) utter.onend = onEndCallback;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        if (onEndCallback) onEndCallback();
+      }
+    }
+
+    /* =====================================================================
+       3. LOGIKA TO-DO LIST (TERPISAH DARI READING, SIMPAN DI LOCALSTORAGE)
+       ===================================================================== */
+    const TODO_STORAGE_KEY = 'eza_todo_list_v1';
+    let todoItems = [];
+
+    function loadTodos() {
+      try {
+        const raw = localStorage.getItem(TODO_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            todoItems = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+      todoItems = [
+        { id: 1, text: 'hafal verb', done: false },
+        { id: 2, text: 'baca cerita Ivy', done: false },
+        { id: 3, text: 'main 1 game grammar', done: false }
+      ];
+    }
+
+    function saveTodos() {
+      try {
+        localStorage.setItem(TODO_STORAGE_KEY, JSON.stringify(todoItems));
+      } catch (e) {}
+    }
+
+    function renderTodos() {
+      const container = document.getElementById('todo-list-container');
+      const summary = document.getElementById('todo-progress-summary');
+      const berandaBadge = document.getElementById('beranda-todo-badge');
+
+      const doneCount = todoItems.filter(t => t.done).length;
+      const totalCount = todoItems.length;
+      if (summary) summary.textContent = `${doneCount} / ${totalCount} selesai`;
+      if (berandaBadge) berandaBadge.textContent = `${doneCount} / ${totalCount} Selesai`;
+
+      if (!container) return;
+      if (todoItems.length === 0) {
+        container.innerHTML = `<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:12px 6px;">Belum ada tugas. Yuk tambah!</div>`;
+        return;
+      }
+
+      container.innerHTML = todoItems.map(item => `
+        <div class="todo-item-row" onclick="toggleTodoItem(${item.id})">
+          <input type="checkbox" ${item.done ? 'checked' : ''} onclick="event.stopPropagation(); toggleTodoItem(${item.id})" />
+          <span class="todo-item-text ${item.done ? 'done' : ''}">${item.text}</span>
+          <button class="todo-item-del" title="Hapus tugas" onclick="event.stopPropagation(); deleteSingleTodo(${item.id})">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function addTodoItem() {
+      const input = document.getElementById('todo-input');
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+      todoItems.push({ id: Date.now(), text, done: false });
+      input.value = '';
+      saveTodos();
+      renderTodos();
+    }
+
+    function toggleTodoItem(id) {
+      const target = todoItems.find(t => t.id === id);
+      if (!target) return;
+      target.done = !target.done;
+      saveTodos();
+      renderTodos();
+    }
+
+    function deleteSingleTodo(id) {
+      todoItems = todoItems.filter(t => t.id !== id);
+      saveTodos();
+      renderTodos();
+    }
+
+    function deleteCompletedTodos() {
+      const hasDone = todoItems.some(t => t.done);
+      if (hasDone) {
+        todoItems = todoItems.filter(t => !t.done);
+      } else if (todoItems.length > 0) {
+        todoItems.pop();
+      }
+      saveTodos();
+      renderTodos();
+    }
+
+    /* =====================================================================
+       4. DATA MATERI (KELOMPOK 1-4 LENGKAP)
+       ===================================================================== */
+    const materiData = {
+      noun: {
+        title: 'Noun',
+        bubble: 'Yuk kenal kata benda!',
+        desc: 'Noun adalah kata benda yang kita pakai untuk menamai orang, hewan, tempat, benda di sekitar, maupun ide atau perasaan.',
+        summary: 'Intinya, noun bisa jadi pelaku (subjek) atau sasaran (objek) di dalam kalimat. Jika bisa ditunjuk atau dinamai, biasanya itu noun.',
+        examples: [
+          ['Ivy reads a book.', 'Ivy membaca sebuah buku. (Alasan: "Ivy" adalah nama orang dan "book" adalah nama benda.)'],
+          ['The cat sleeps on the sofa.', 'Kucing itu tidur di sofa. (Alasan: "cat" adalah nama hewan dan "sofa" adalah nama tempat/benda.)'],
+          ['We go to school every morning.', 'Kami pergi ke sekolah setiap pagi. (Alasan: "school" adalah noun karena menunjukkan nama tempat.)']
+        ]
+      },
+      pronoun: {
+        title: 'Pronoun',
+        bubble: 'Ganti nama biar nggak bosan!',
+        desc: 'Pronoun adalah kata ganti yang digunakan untuk menggantikan noun (nama orang atau benda) supaya kita tidak mengulang-ulang nama yang sama terus-menerus.',
+        summary: 'Kata ganti subjek yang paling sering dipakai adalah I (saya), you (kamu), we (kami/kita), they (mereka), he (dia laki-laki), she (dia perempuan), dan it (benda/hewan).',
+        examples: [
+          ['She reads a book.', 'Dia (perempuan) membaca buku. (Alasan: "She" menggantikan nama seorang perempuan agar kalimat lebih singkat.)'],
+          ['They play football together.', 'Mereka bermain sepak bola bersama. (Alasan: "They" dipakai untuk menggantikan lebih dari satu orang.)'],
+          ['It is a cute cat.', 'Itu seekor kucing yang lucu. (Alasan: "It" adalah kata ganti untuk hewan atau benda tunggal.)']
+        ]
+      },
+      verb: {
+        title: 'Verb',
+        bubble: 'Aksi dan aktivitas seru!',
+        desc: 'Verb adalah kata kerja yang menjelaskan apa yang sedang dilakukan subjek (tindakan) atau kondisi/keadaannya.',
+        summary: 'Setiap kalimat bahasa Inggris wajib punya minimal satu verb supaya maksud kalimatnya jelas.',
+        examples: [
+          ['I eat breakfast at 7 AM.', 'Saya makan sarapan jam 7 pagi. (Alasan: "eat" adalah verb karena menunjukkan tindakan makan.)'],
+          ['Birds fly high in the sky.', 'Burung terbang tinggi di langit. (Alasan: "fly" menjelaskan aktivitas yang dilakukan burung.)'],
+          ['She studies English every day.', 'Dia belajar bahasa Inggris setiap hari. (Alasan: "studies" adalah verb dengan akhiran -es untuk subjek tunggal "She".)']
+        ]
+      },
+      adjective: {
+        title: 'Adjective',
+        bubble: 'Beri warna pada kata benda!',
+        desc: 'Adjective adalah kata sifat yang berfungsi menjelaskan ciri, warna, ukuran, atau perasaan dari suatu kata benda (noun).',
+        summary: 'Cara pakainya mudah: biasanya diletakkan tepat sebelum kata benda atau setelah to be (am/is/are).',
+        examples: [
+          ['A happy dog runs fast.', 'Seekor anjing yang senang berlari cepat. (Alasan: "happy" diletakkan sebelum "dog" untuk menerangkan perasaannya.)'],
+          ['She is very smart.', 'Dia sangat pintar. (Alasan: "smart" berada setelah to be "is" untuk menjelaskan sifat subjek.)'],
+          ['I bought a blue bag.', 'Saya membeli tas biru. (Alasan: "blue" menjelaskan warna dari benda "bag".)']
+        ]
+      },
+      adverb: {
+        title: 'Adverb',
+        bubble: 'Bagaimana, kapan, di mana?',
+        desc: 'Adverb adalah kata keterangan yang memberi informasi tambahan tentang bagaimana sebuah aksi dilakukan, kapan terjadinya, atau seberapa sering.',
+        summary: 'Banyak adverb cara (manner) dibentuk dari kata sifat yang ditambah akhiran -ly, seperti quickly (dengan cepat) dan slowly (dengan perlahan).',
+        examples: [
+          ['He runs quickly.', 'Dia berlari dengan cepat. (Alasan: "quickly" menjelaskan cara dia berlari.)'],
+          ['Please speak slowly.', 'Tolong bicara dengan perlahan. (Alasan: "slowly" menerangkan kata kerja "speak".)'],
+          ['I always drink water.', 'Saya selalu minum air. (Alasan: "always" adalah adverb frekuensi yang diletakkan sebelum kata kerja.)']
+        ]
+      },
+      preposition: {
+        title: 'Preposition',
+        bubble: 'Penunjuk posisi & waktu!',
+        desc: 'Preposition adalah kata depan yang menghubungkan benda dengan keterangan posisi (tempat), arah, atau waktu.',
+        summary: 'Aturan cepat waktu: "in" untuk bulan/tahun, "on" untuk hari/tanggal, dan "at" untuk jam spesifik.',
+        examples: [
+          ['The book is on the table.', 'Buku itu ada di atas meja. (Alasan: "on" dipakai karena benda menempel di permukaan meja.)'],
+          ['We meet at 7 AM.', 'Kita bertemu pukul 7 pagi. (Alasan: "at" digunakan untuk menunjukkan jam yang spesifik.)'],
+          ['The cat sleeps under the chair.', 'Kucing itu tidur di bawah kursi. (Alasan: "under" menjelaskan posisi tepat di bawah benda lain.)']
+        ]
+      },
+      conjunction: {
+        title: 'Conjunction',
+        bubble: 'Sambungkan kalimatmu!',
+        desc: 'Conjunction adalah kata hubung yang menggabungkan dua kata, frasa, atau kalimat agar alurnya lebih mengalir dan masuk akal.',
+        summary: 'Gunakan "and" untuk menambah, "but" untuk pertentangan, "or" untuk pilihan, "because" untuk sebab, dan "so" untuk akibat.',
+        examples: [
+          ['I like tea and coffee.', 'Saya suka teh dan kopi. (Alasan: "and" menghubungkan dua hal yang setara.)'],
+          ['She smiles because she is happy.', 'Dia tersenyum karena senang. (Alasan: "because" dipakai untuk menjelaskan alasan/sebab.)'],
+          ['It rained, so we stayed home.', 'Tadi hujan, jadi kami tetap di rumah. (Alasan: "so" menunjukkan akibat dari kejadian sebelumnya.)']
+        ]
+      },
+      articles: {
+        title: 'Articles',
+        bubble: 'Pilih A, An, atau The?',
+        desc: 'Articles (a, an, the) adalah kata sandang yang diletakkan sebelum kata benda untuk memperjelas apakah benda itu masih umum atau sudah spesifik.',
+        summary: 'Pakai "a" untuk bunyi awal konsonan, "an" untuk bunyi awal vokal (a, i, u, e, o), dan "the" untuk benda yang sudah jelas/khusus.',
+        examples: [
+          ['I have a book.', 'Saya punya sebuah buku. (Alasan: memakai "a" karena bunyi awal "book" adalah konsonan /b/ dan masih umum.)'],
+          ['She eats an apple.', 'Dia makan sebuah apel. (Alasan: memakai "an" karena "apple" diawali bunyi vokal /a/.)'],
+          ['The sun is very bright.', 'Matahari sangat terang. (Alasan: memakai "the" karena matahari hanya ada satu dan sudah spesifik.)']
+        ]
+      },
+      tobe: {
+        title: 'To Be',
+        bubble: 'Am, Is, Are, Was, Were!',
+        desc: 'To Be adalah kata kerja bantu yang menghubungkan subjek dengan kata benda, kata sifat, atau keterangan tempat saat tidak ada aksi fisik.',
+        summary: 'Sekarang (Present): am (I), is (he/she/it), are (you/we/they). Lampau (Past): was (I/he/she/it), were (you/we/they).',
+        examples: [
+          ['I am a student.', 'Saya seorang pelajar. (Alasan: subjek "I" pada waktu sekarang selalu berpasangan dengan "am".)'],
+          ['She is very kind.', 'Dia sangat baik hati. (Alasan: subjek tunggal "She" pada Present memakai "is".)'],
+          ['They were here yesterday.', 'Mereka ada di sini kemarin. (Alasan: karena waktunya lampau "yesterday", subjek jamak "They" memakai "were".)']
+        ]
+      },
+      modals: {
+        title: 'Modals',
+        bubble: 'Can, Must, Should, Will!',
+        desc: 'Modals adalah kata kerja bantu khusus untuk mengungkapkan kemampuan (can), saran (should), keharusan (must), atau rencana/masa depan (will).',
+        summary: 'Aturan wajibnya sangat simpel: setelah modal, kata kerja utama harus selalu kembali ke bentuk dasar (V1) tanpa tambahan -s, -ed, atau -ing.',
+        examples: [
+          ['You should rest now.', 'Kamu sebaiknya istirahat sekarang. (Alasan: "should" dipakai untuk memberi saran, diikuti V1 "rest".)'],
+          ['She can swim very well.', 'Dia bisa berenang dengan sangat baik. (Alasan: "can" menyatakan kemampuan dan "swim" tetap bentuk dasar tanpa -s.)'],
+          ['We must study today.', 'Kita harus belajar hari ini. (Alasan: "must" menunjukkan keharusan, langsung diikuti V1 "study".)']
+        ]
+      },
+
+      sentence_patterns: {
+        title: 'Sentence Patterns',
+        bubble: 'Kenali 5 pola dasar!',
+        desc: 'Pola kalimat dasar bahasa Inggris membantu kita menyusun kalimat yang rapi. Pola yang paling sering dipakai adalah S-V (Subjek-Verb), S-V-O (Subjek-Verb-Objek), dan S-V-C (Subjek-Verb-Pelengkap).',
+        summary: 'Cukup ingat urutan alaminya: siapa pelakunya (S) → apa aksinya (V) → siapa/apa sasarannya (O) → lalu keterangan tambahan jika perlu.',
+        examples: [
+          ['She sleeps. (S-V)', 'Dia tidur. (Alasan: kalimat sudah utuh hanya dengan subjek "She" dan kata kerja "sleeps".)'],
+          ['I drink warm milk. (S-V-O)', 'Saya minum susu hangat. (Alasan: "warm milk" menjadi objek yang menerima aksi "drink".)'],
+          ['He is a teacher. (S-V-C)', 'Dia adalah seorang guru. (Alasan: "a teacher" melengkapi penjelasan tentang subjek "He".)']
+        ]
+      },
+      quantifiers: {
+        title: 'Quantifiers',
+        bubble: 'Some, Any, Much, Many!',
+        desc: 'Quantifiers adalah kata penunjuk jumlah sebelum kata benda, misalnya banyak, sedikit, atau beberapa.',
+        summary: 'Bedakan bendanya dulu: pakai "many / a few" untuk benda yang bisa dihitung satu per satu (books), dan "much / a little" untuk benda tak terhitung seperti cairan atau bubuk (water, sugar).',
+        examples: [
+          ['I have many books.', 'Saya punya banyak buku. (Alasan: "books" bisa dihitung jamak sehingga memakai "many".)'],
+          ['There is a little water.', 'Ada sedikit air. (Alasan: "water" tidak bisa dihitung satuan sehingga memakai "a little".)'],
+          ['She bought some apples.', 'Dia membeli beberapa apel. (Alasan: "some" umum dipakai dalam kalimat positif untuk jumlah secukupnya.)']
+        ]
+      },
+      subject_verb_agreement: {
+        title: 'Subject-Verb Agreement',
+        bubble: 'Subjek & Verb harus cocok!',
+        desc: 'Aturan ini memastikan bentuk kata kerja selalu cocok dengan jumlah subjeknya (tunggal atau jamak).',
+        summary: 'Pada Simple Present, jika subjeknya tunggal (he, she, it, Ivy), tambahkan -s/-es pada kata kerjanya. Jika jamak (they, we) atau I/you, biarkan kata kerja tetap bentuk dasar.',
+        examples: [
+          ['He works every day.', 'Dia bekerja setiap hari. (Alasan: subjek tunggal "He" membutuhkan akhiran -s pada "works".)'],
+          ['They work every day.', 'Mereka bekerja setiap hari. (Alasan: subjek jamak "They" memakai kata kerja dasar "work" tanpa -s.)'],
+          ['The cat drinks milk.', 'Kucing itu minum susu. (Alasan: "The cat" berjumlah satu, jadi kata kerjanya menjadi "drinks".)']
+        ]
+      },
+      degrees_of_comparison: {
+        title: 'Degrees of Comparison',
+        bubble: 'Bandingkan dengan tepat!',
+        desc: 'Digunakan saat kita ingin membandingkan sifat dua benda atau lebih: tingkat biasa (Positive), lebih (Comparative), dan paling (Superlative).',
+        summary: 'Untuk kata pendek (1 suku kata), tambahkan -er/-est (tall → taller → tallest). Untuk kata panjang, tambahkan more/most di depannya (more interesting).',
+        examples: [
+          ['Budi is taller than Ani.', 'Budi lebih tinggi daripada Ani. (Alasan: membandingkan dua orang dengan kata pendek, cukup tambah -er.)'],
+          ['This book is more interesting.', 'Buku ini lebih menarik. (Alasan: "interesting" kata sifat panjang sehingga memakai "more".)'],
+          ['Mount Everest is the highest mountain.', 'Gunung Everest adalah gunung tertinggi. (Alasan: tingkat paling (Superlative) memakai "the" dan akhiran -est.)']
+        ]
+      },
+      conditionals: {
+        title: 'Conditionals',
+        bubble: 'Kalimat pengandaian If!',
+        desc: 'Conditionals adalah kalimat sebab-akibat atau pengandaian menggunakan kata "if" (jika).',
+        summary: 'Yang paling sering dipakai sehari-hari adalah First Conditional (If + Present, S + will + V1) untuk kemungkinan yang nyata terjadi di masa depan.',
+        examples: [
+          ['If it rains, I will stay home.', 'Jika hujan, saya akan di rumah. (Alasan: syaratnya memakai Present "rains", hasilnya memakai "will + stay".)'],
+          ['If you heat ice, it melts.', 'Jika kamu memanaskan es, es akan mencair. (Alasan: ini fakta ilmiah pasti (Zero Conditional), kedua bagian memakai Present.)'],
+          ['If she studies, she will pass.', 'Jika dia belajar, dia akan lulus. (Alasan: menyatakan peluang nyata di masa depan jika syaratnya dilakukan.)']
+        ]
+      },
+
+      tenses_dasar: {
+        title: 'Tenses Dasar',
+        bubble: 'Present, Past, Future!',
+        desc: 'Tenses adalah cara bahasa Inggris menunjukkan kapan suatu kejadian berlangsung melalui perubahan bentuk kata kerja: masa kini (Present), masa lalu (Past), dan masa depan (Future).',
+        summary: 'Cukup ingat tiga patokan utama: V1 untuk sekarang/kebiasaan, V2 untuk kejadian yang sudah selesai di masa lalu, dan "will + V1" untuk rencana di masa depan.',
+        examples: [
+          ['I study English every day.', 'Saya belajar bahasa Inggris setiap hari. (Alasan: memakai V1 "study" karena menyatakan rutinitas/kebiasaan sekarang.)'],
+          ['I studied English yesterday.', 'Saya belajar bahasa Inggris kemarin. (Alasan: memakai V2 "studied" karena waktunya sudah lewat "yesterday".)'],
+          ['I will study English tomorrow.', 'Saya akan belajar bahasa Inggris besok. (Alasan: memakai "will + study" karena belum terjadi/rencana besok.)']
+        ]
+      },
+      question_words: {
+        title: 'Question Words & Yes/No',
+        bubble: 'Tanya dengan tepat!',
+        desc: 'Untuk membuat pertanyaan, kita bisa memakai kata tanya WH (What, Where, When, Why, Who, How) atau pertanyaan Yes/No yang langsung dijawab "ya" atau "tidak".',
+        summary: 'Kuncinya: letakkan kata kerja bantu (do/does/did/is/are) di depan subjek. Untuk subjek he/she/it di Simple Present, gunakan "does", sedangkan lainnya gunakan "do".',
+        examples: [
+          ['Where do you live?', 'Di mana kamu tinggal? (Alasan: "Where" menanyakan tempat, diikuti "do" karena subjeknya "you".)'],
+          ['Do you like music?', 'Apakah kamu suka musik? (Alasan: ini pertanyaan Yes/No di Simple Present sehingga diawali "Do".)'],
+          ['Does she speak English?', 'Apakah dia bisa berbahasa Inggris? (Alasan: memakai "Does" karena subjeknya tunggal "she".)']
+        ]
+      },
+      passive_voice: {
+        title: 'Passive Voice',
+        bubble: 'Pola Be + V3!',
+        desc: 'Passive Voice (kalimat pasif) dipakai saat kita lebih fokus pada hasil atau benda yang dikenai tindakan, daripada siapa pelakunya.',
+        summary: 'Rumus wajibnya sangat jelas: selalu gunakan "to be (am/is/are/was/were) + V3 (Past Participle)". Jika ingin menyebut pelakunya, tambahkan "by".',
+        examples: [
+          ['The cake was eaten by Ivy.', 'Kue itu dimakan oleh Ivy. (Alasan: memakai "was eaten" karena kejadiannya lampau dan fokusnya pada kue.)'],
+          ['English is spoken here.', 'Bahasa Inggris digunakan di sini. (Alasan: memakai "is spoken" karena menyatakan fakta umum saat ini.)'],
+          ['The room is cleaned every day.', 'Kamar ini dibersihkan setiap hari. (Alasan: memakai "is + V3" karena kamar adalah objek yang dikenai tindakan rutin.)']
+        ]
+      },
+      direct_indirect_speech: {
+        title: 'Direct & Indirect Speech',
+        bubble: 'Kutipan langsung & tidak!',
+        desc: 'Direct speech mengutip ucapan seseorang persis seperti aslinya (memakai tanda kutip), sedangkan indirect speech menceritakan kembali ucapan tersebut dengan kata-kata kita sendiri.',
+        summary: 'Saat mengubah ke indirect speech, hilangkan tanda kutip, sesuaikan kata ganti (I → he/she), dan geser tense satu langkah ke masa lalu (misalnya am → was).',
+        examples: [
+          ['He said, "I am tired."', 'Dia berkata, "Saya lelah." (Alasan: ini direct speech karena mengutip langsung kata-katanya di dalam tanda kutip.)'],
+          ['He said that he was tired.', 'Dia berkata bahwa dia lelah. (Alasan: ini indirect speech sehingga "I" berubah jadi "he" dan "am" bergeser ke "was".)'],
+          ['She told me she liked tea.', 'Dia memberi tahu saya bahwa dia suka teh. (Alasan: kata kerja "like" ikut bergeser menjadi bentuk lampau "liked".)']
+        ]
+      },
+      conjunctions_connectors: {
+        title: 'Conjunctions & Connectors',
+        bubble: 'Hubungkan idemu!',
+        desc: 'Connectors adalah kata penghubung yang merangkai antar kalimat atau ide agar tulisan dan obrolanmu terasa lebih rapi dan nyambung.',
+        summary: 'Pilih penghubung sesuai maknanya: "and" untuk menambah, "but / however" untuk kontras, "because" untuk alasan, dan "so" untuk hasil atau akibat.',
+        examples: [
+          ['It was late, so we went home.', 'Sudah larut malam, jadi kami pulang. (Alasan: "so" digunakan untuk menunjukkan akibat dari kondisi sudah larut.)'],
+          ['I stayed home because it rained.', 'Saya di rumah karena hujan turun. (Alasan: "because" menjelaskan alasan di balik tindakan tersebut.)'],
+          ['She is tired, but she keeps smiling.', 'Dia lelah, tetapi dia tetap tersenyum. (Alasan: "but" menghubungkan dua hal yang saling bertentangan.)']
+        ]
+      },
+
+      simple_present: {
+        title: 'Simple Present',
+        bubble: 'Kebiasaan & fakta!',
+        desc: 'Simple Present digunakan untuk menceritakan rutinitas sehari-hari, kebiasaan, atau fakta umum yang selalu benar.',
+        summary: 'Rumusnya: S + V1 (tambahkan -s/-es khusus jika subjeknya tunggal: he, she, it). Untuk kalimat negatif dan tanya, gunakan bantuan "do" atau "does".',
+        examples: [
+          ['I wake up at 6 AM.', 'Saya bangun jam 6 pagi. (Alasan: memakai V1 "wake" karena subjeknya "I" dan ini rutinitas harian.)'],
+          ['She drinks milk every morning.', 'Dia minum susu setiap pagi. (Alasan: subjek tunggal "She" mewajibkan tambahan -s menjadi "drinks".)'],
+          ['The earth orbits the sun.', 'Bumi mengelilingi matahari. (Alasan: menyatakan fakta ilmiah yang selalu benar.)']
+        ]
+      },
+      simple_past: {
+        title: 'Simple Past',
+        bubble: 'Kejadian lampau!',
+        desc: 'Simple Past dipakai untuk menceritakan aktivitas atau kejadian yang sudah dimulai dan selesai di masa lalu pada waktu tertentu (seperti yesterday, last night, last year).',
+        summary: 'Rumus positifnya: S + V2. Untuk kalimat negatif dan tanya, gunakan "didn\'t" atau "did" lalu kembalikan kata kerja ke bentuk dasar (V1).',
+        examples: [
+          ['I visited Bali last year.', 'Saya mengunjungi Bali tahun lalu. (Alasan: memakai V2 "visited" karena ada keterangan waktu lampau "last year".)'],
+          ['She ate an apple yesterday.', 'Dia makan sebuah apel kemarin. (Alasan: "ate" adalah bentuk V2 tidak beraturan dari kata "eat".)'],
+          ['I did not go to school.', 'Saya tidak pergi ke sekolah. (Alasan: setelah "did not", kata kerja wajib kembali ke V1 "go".)']
+        ]
+      },
+      simple_future: {
+        title: 'Simple Future',
+        bubble: 'Rencana masa depan!',
+        desc: 'Simple Future digunakan saat kita membicarakan rencana, janji, atau perkiraan sesuatu yang baru akan terjadi di masa depan.',
+        summary: 'Pola yang paling praktis adalah "S + will + V1" atau "S + am/is/are going to + V1". Ingat, setelah "will" kata kerja selalu V1 murni.',
+        examples: [
+          ['I will call you tonight.', 'Saya akan meneleponmu malam ini. (Alasan: memakai "will + call" karena ini janji/rencana spontan untuk nanti malam.)'],
+          ['It is going to rain.', 'Sepertinya akan hujan. (Alasan: memakai "going to" untuk prediksi berdasarkan tanda yang terlihat sekarang.)'],
+          ['They will visit us next week.', 'Mereka akan mengunjungi kita minggu depan. (Alasan: keterangan "next week" menunjukkan waktu masa depan.)']
+        ]
+      },
+      present_continuous: {
+        title: 'Present Continuous',
+        bubble: 'Sedang berlangsung!',
+        desc: 'Present Continuous digunakan untuk menjelaskan kegiatan yang sedang benar-benar terjadi tepat saat kamu berbicara sekarang.',
+        summary: 'Rumus wajibnya: S + am/is/are + V-ing. Jangan lupa memasangkan "to be" yang sesuai dengan subjeknya.',
+        examples: [
+          ['Ivy is reading a book now.', 'Ivy sedang membaca buku sekarang. (Alasan: subjek tunggal "Ivy" memakai "is" dan kata kerja ditambah -ing.)'],
+          ['They are playing outside.', 'Mereka sedang bermain di luar. (Alasan: subjek jamak "They" berpasangan dengan "are" + V-ing.)'],
+          ['I am learning English.', 'Saya sedang belajar bahasa Inggris. (Alasan: subjek "I" selalu memakai "am" sebelum V-ing.)']
+        ]
+      },
+      past_continuous: {
+        title: 'Past Continuous',
+        bubble: 'Sedang terjadi di masa lalu!',
+        desc: 'Past Continuous dipakai untuk menceritakan aktivitas yang sedang berlangsung pada waktu tertentu di masa lalu, sering kali saat ada kejadian lain yang menyela.',
+        summary: 'Rumusnya: S + was/were + V-ing. Gunakan "was" untuk I/he/she/it, dan "were" untuk you/we/they.',
+        examples: [
+          ['I was sleeping when you called.', 'Saya sedang tidur saat kamu menelepon. (Alasan: aktivitas tidur sedang berlangsung di masa lalu saat telepon masuk.)'],
+          ['We were studying at 8 PM.', 'Kami sedang belajar pukul 8 malam tadi. (Alasan: subjek jamak "We" memakai "were" + studying.)'],
+          ['She was cooking dinner.', 'Dia sedang memasak makan malam. (Alasan: subjek tunggal "She" memakai "was" + cooking.)']
+        ]
+      },
+      present_perfect: {
+        title: 'Present Perfect',
+        bubble: 'Lampau hingga kini!',
+        desc: 'Present Perfect digunakan untuk pengalaman hidup atau kejadian yang dimulai di masa lalu tetapi hasilnya masih terasa atau masih berlanjut sampai sekarang.',
+        summary: 'Rumusnya: S + have/has + V3. Gunakan "has" untuk subjek tunggal (he/she/it), dan "have" untuk I/you/we/they.',
+        examples: [
+          ['I have finished my homework.', 'Saya sudah menyelesaikan PR saya. (Alasan: memakai "have + V3" karena aksinya sudah selesai dan hasilnya terasa sekarang.)'],
+          ['She has lived here for 3 years.', 'Dia sudah tinggal di sini selama 3 tahun. (Alasan: subjek tunggal "She" memakai "has" dan dia masih tinggal di sini.)'],
+          ['We have visited that park.', 'Kami pernah mengunjungi taman itu. (Alasan: menyatakan pengalaman hidup tanpa menyebut waktu lampau yang spesifik.)']
+        ]
+      }
+    };
+
+    const materiGroups = {
+      pos: [
+        ['noun', '1. Noun', 'Selesai'], ['pronoun', '2. Pronoun', 'Selesai'], ['verb', '3. Verb', 'Selesai'],
+        ['adjective', '4. Adjective', 'Selesai'], ['adverb', '5. Adverb', 'Selesai'], ['preposition', '6. Preposition', 'Selesai'],
+        ['conjunction', '7. Conjunction', 'Selesai'], ['articles', '8. Articles', 'Selesai'], ['tobe', '9. To Be', 'Selesai'], ['modals', '10. Modals', 'Selesai']
+      ],
+      structure: [
+        ['sentence_patterns', '1. Sentence Patterns', 'Selesai'],
+        ['quantifiers', '2. Quantifiers', 'Selesai'],
+        ['subject_verb_agreement', '3. Subject-Verb Agreement', 'Selesai'],
+        ['degrees_of_comparison', '4. Degrees of Comparison', 'Selesai'],
+        ['conditionals', '5. Conditionals', 'Selesai']
+      ],
+      clause: [
+        ['tenses_dasar', '1. Tenses Dasar', 'Selesai'],
+        ['question_words', '2. Question Words & Yes/No', 'Selesai'],
+        ['passive_voice', '3. Passive Voice', 'Selesai'],
+        ['direct_indirect_speech', '4. Direct & Indirect Speech', 'Selesai'],
+        ['conjunctions_connectors', '5. Conjunctions & Connectors', 'Selesai']
+      ],
+      tenses: [
+        ['simple_present', '1. Simple Present', 'Selesai'],
+        ['simple_past', '2. Simple Past', 'Selesai'],
+        ['simple_future', '3. Simple Future', 'Selesai'],
+        ['present_continuous', '4. Present Continuous', 'Selesai'],
+        ['past_continuous', '5. Past Continuous', 'Selesai'],
+        ['present_perfect', '6. Present Perfect', 'Selesai']
+      ]
+    };
+
+    function renderSubmateriList(containerId, items, backScreen) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = items.map(([key, label, status]) => `
+        <div class="list-item" onclick="openMateriDetail('${key}', '${backScreen}')">
+          <div style="font-size:14px;font-weight:700;">${label}</div>
+          <span class="badge badge-done">${status}</span>
+        </div>
+      `).join('');
+    }
+
+    function openMateriDetail(key, backScreen) {
+      const data = materiData[key];
+      document.getElementById('detail-back-btn').onclick = () => switchScreen(backScreen, 'nav-materi');
+      if (!data) {
+        document.getElementById('detail-title').textContent = 'Info';
+        document.getElementById('detail-bubble').textContent = 'Materi segera hadir!';
+        document.getElementById('detail-desc').textContent = 'Materi sedang disiapkan.';
+        document.getElementById('detail-summary').textContent = 'Silakan kembali untuk memilih topik lain.';
+        document.getElementById('detail-examples').innerHTML = '';
+        switchScreen('screen-detail-materi', 'nav-materi');
+        return;
+      }
+
+      document.getElementById('detail-title').textContent = data.title;
+      document.getElementById('detail-bubble').textContent = data.bubble;
+      document.getElementById('detail-desc').textContent = data.desc;
+      document.getElementById('detail-summary').textContent = data.summary;
+      document.getElementById('detail-examples').innerHTML = data.examples.map(([en, id]) => `
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border-soft);">
+          <div>
+            <div style="font-size:14px;font-weight:700;">${en}</div>
+            <div style="font-size:12px;color:var(--text-muted);">${id}</div>
+          </div>
+          <button class="tts-btn" onclick="speakText('${en.replace(/'/g, "\\'")}')">🔊</button>
+        </div>
+      `).join('');
+
+      switchScreen('screen-detail-materi', 'nav-materi');
+    }
+
+    /* =====================================================================
+       5. DATA BANK KOSAKATA (3 LAYAR, 120+ ENTRI)
+       ===================================================================== */
+    const regularVerbs = [
+      ['delay', 'delayed', 'delayed', 'menunda'], ['play', 'played', 'played', 'bermain'],
+      ['walk', 'walked', 'walked', 'berjalan'], ['study', 'studied', 'studied', 'belajar'],
+      ['accept', 'accepted', 'accepted', 'menerima'], ['agree', 'agreed', 'agreed', 'setuju'],
+      ['answer', 'answered', 'answered', 'menjawab'], ['arrive', 'arrived', 'arrived', 'tiba'],
+      ['ask', 'asked', 'asked', 'bertanya'], ['believe', 'believed', 'believed', 'percaya'],
+      ['call', 'called', 'called', 'memanggil'], ['clean', 'cleaned', 'cleaned', 'membersihkan'],
+      ['close', 'closed', 'closed', 'menutup'], ['cook', 'cooked', 'cooked', 'memasak'],
+      ['decide', 'decided', 'decided', 'memutuskan'], ['deliver', 'delivered', 'delivered', 'mengirim'],
+      ['enjoy', 'enjoyed', 'enjoyed', 'menikmati'], ['explain', 'explained', 'explained', 'menjelaskan'],
+      ['finish', 'finished', 'finished', 'menyelesaikan'], ['help', 'helped', 'helped', 'membantu'],
+      ['invite', 'invited', 'invited', 'mengundang'], ['jump', 'jumped', 'jumped', 'melompat'],
+      ['listen', 'listened', 'listened', 'mendengarkan'], ['look', 'looked', 'looked', 'melihat'],
+      ['open', 'opened', 'opened', 'membuka'], ['paint', 'painted', 'painted', 'melukis'],
+      ['remember', 'remembered', 'remembered', 'mengingat'], ['repair', 'repaired', 'repaired', 'memperbaiki'],
+      ['return', 'returned', 'returned', 'kembali'], ['smile', 'smiled', 'smiled', 'tersenyum'],
+      ['start', 'started', 'started', 'memulai'], ['talk', 'talked', 'talked', 'berbicara'],
+      ['visit', 'visited', 'visited', 'mengunjungi'], ['wait', 'waited', 'waited', 'menunggu']
+    ];
+
+    const irregularVerbs = [
+      ['go', 'went', 'gone', 'pergi'], ['speak', 'spoke', 'spoken', 'berbicara'],
+      ['eat', 'ate', 'eaten', 'makan'], ['begin', 'began', 'begun', 'mulai'],
+      ['break', 'broke', 'broken', 'memecahkan'], ['bring', 'brought', 'brought', 'membawa'],
+      ['build', 'built', 'built', 'membangun'], ['buy', 'bought', 'bought', 'membeli'],
+      ['catch', 'caught', 'caught', 'menangkap'], ['choose', 'chose', 'chosen', 'memilih'],
+      ['come', 'came', 'come', 'datang'], ['cut', 'cut', 'cut', 'memotong'],
+      ['do', 'did', 'done', 'melakukan'], ['draw', 'drew', 'drawn', 'menggambar'],
+      ['drink', 'drank', 'drunk', 'minum'], ['drive', 'drove', 'driven', 'mengemudi'],
+      ['fall', 'fell', 'fallen', 'jatuh'], ['feel', 'felt', 'felt', 'merasa'],
+      ['find', 'found', 'found', 'menemukan'], ['fly', 'flew', 'flown', 'terbang'],
+      ['forget', 'forgot', 'forgotten', 'lupa'], ['get', 'got', 'gotten', 'mendapatkan'],
+      ['give', 'gave', 'given', 'memberi'], ['grow', 'grew', 'grown', 'tumbuh'],
+      ['have', 'had', 'had', 'memiliki'], ['hear', 'heard', 'heard', 'mendengar'],
+      ['keep', 'kept', 'kept', 'menjaga'], ['know', 'knew', 'known', 'tahu'],
+      ['leave', 'left', 'left', 'meninggalkan'], ['make', 'made', 'made', 'membuat'],
+      ['read', 'read', 'read', 'membaca'], ['run', 'ran', 'run', 'berlari'],
+      ['write', 'wrote', 'written', 'menulis']
+    ];
+
+    const vocabOtherCategories = {
+      noun: {
+        title: '2. Noun', desc: 'Daftar kata benda yang sering digunakan sehari-hari.',
+        items: [
+          ['Book', 'Buku'], ['Cat', 'Kucing'], ['Pencil', 'Pensil'], ['Table', 'Meja'],
+          ['Chair', 'Kursi'], ['Window', 'Jendela'], ['Garden', 'Taman'], ['Teacher', 'Guru'],
+          ['Friend', 'Teman'], ['Water', 'Air'], ['Bag', 'Tas'], ['Clock', 'Jam dinding'],
+          ['Apple', 'Apel']
+        ]
+      },
+      adjective: {
+        title: '3. Adjective', desc: 'Daftar kata sifat untuk mendeskripsikan benda atau perasaan.',
+        items: [
+          ['Happy', 'Senang'], ['Brave', 'Berani'], ['Calm', 'Tenang'], ['Smart', 'Pintar'],
+          ['Kind', 'Baik hati'], ['Warm', 'Hangat'], ['Bright', 'Terang'], ['Fresh', 'Segar'],
+          ['Quiet', 'Sunyi'], ['Strong', 'Kuat'], ['Gentle', 'Lembut'], ['Clean', 'Bersih']
+        ]
+      },
+      adverb: {
+        title: '4. Adverb', desc: 'Daftar kata keterangan cara, waktu, atau frekuensi.',
+        items: [
+          ['Quickly', 'Dengan cepat'], ['Slowly', 'Dengan perlahan'], ['Carefully', 'Dengan hati-hati'],
+          ['Always', 'Selalu'], ['Often', 'Sering'], ['Never', 'Tidak pernah'],
+          ['Yesterday', 'Kemarin'], ['Today', 'Hari ini'], ['Tomorrow', 'Besok'],
+          ['Happily', 'Dengan gembira'], ['Clearly', 'Dengan jelas'], ['Softly', 'Dengan lembut']
+        ]
+      },
+      preposition: {
+        title: '5. Preposition', desc: 'Daftar kata depan penunjuk posisi dan waktu.',
+        items: [
+          ['In', 'Di dalam'], ['On', 'Di atas (menempel)'], ['At', 'Di (spesifik)'],
+          ['Under', 'Di bawah'], ['Above', 'Di atas (melayang)'], ['Beside', 'Di samping'],
+          ['Between', 'Di antara dua'], ['Behind', 'Di belakang'], ['Before', 'Sebelum'],
+          ['After', 'Sesudah'], ['Near', 'Dekat'], ['Inside', 'Di dalam']
+        ]
+      },
+      conjunction: {
+        title: '6. Conjunction', desc: 'Daftar kata hubung antar kata dan kalimat.',
+        items: [
+          ['And', 'Dan'], ['But', 'Tetapi'], ['Or', 'Atau'], ['Because', 'Karena'],
+          ['So', 'Jadi'], ['Although', 'Meskipun'], ['While', 'Sementara'],
+          ['Since', 'Sejak/Karena'], ['Until', 'Sampai'], ['Unless', 'Kecuali jika'],
+          ['Yet', 'Namun'], ['If', 'Jika']
+        ]
+      },
+      pronoun: {
+        title: '7. Pronoun', desc: 'Daftar kata ganti orang dan kepemilikan.',
+        items: [
+          ['I', 'Saya'], ['You', 'Kamu'], ['We', 'Kami/Kita'], ['They', 'Mereka'],
+          ['He', 'Dia (laki-laki)'], ['She', 'Dia (perempuan)'], ['It', 'Itu (benda/hewan)'],
+          ['Me', 'Saya (objek)'], ['Him', 'Dia lk (objek)'], ['Her', 'Dia pr (objek)'],
+          ['Us', 'Kami (objek)'], ['Them', 'Mereka (objek)']
+        ]
+      }
+    };
+
+    function renderVocabHome() {
+      const list = document.getElementById('vocab-categories-list');
+      list.innerHTML = `
+        <div class="list-item" onclick="switchScreen('screen-vocab-verb', 'nav-vocab')">
+          <div>
+            <div style="font-size:15px;font-weight:700;">1. Verb</div>
+            <div style="font-size:12px;color:var(--text-muted);">Regular & Irregular (${regularVerbs.length + irregularVerbs.length} kata)</div>
+          </div>
+          <span>→</span>
+        </div>
+        ${Object.entries(vocabOtherCategories).map(([key, cat]) => `
+          <div class="list-item" onclick="openVocabCatDetail('${key}')">
+            <div>
+              <div style="font-size:15px;font-weight:700;">${cat.title}</div>
+              <div style="font-size:12px;color:var(--text-muted);">${cat.items.length} kosakata + TTS</div>
+            </div>
+            <span>→</span>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    function openVerbTable(type) {
+      const isReg = type === 'regular';
+      document.getElementById('verb-table-title').textContent = isReg ? 'Regular Verb' : 'Irregular Verb';
+      const rows = isReg ? regularVerbs : irregularVerbs;
+      document.getElementById('vocab-verb-tbody').innerHTML = rows.map(([v1, v2, v3, arti]) => `
+        <tr>
+          <td><strong>${v1}</strong></td>
+          <td>${v2}</td>
+          <td>${v3}</td>
+          <td>${arti}</td>
+          <td><button class="tts-btn" onclick="speakText('${v1}, ${v2}, ${v3}')">🔊</button></td>
+        </tr>
+      `).join('');
+      switchScreen('screen-vocab-verb-table', 'nav-vocab');
+    }
+
+    function openVocabCatDetail(key) {
+      const cat = vocabOtherCategories[key];
+      if (!cat) return;
+      document.getElementById('vocab-cat-title').textContent = cat.title;
+      document.getElementById('vocab-cat-desc').textContent = cat.desc;
+      document.getElementById('vocab-cat-items').innerHTML = cat.items.map(([en, id]) => `
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border-soft);">
+          <div>
+            <div style="font-size:14px;font-weight:700;">${en}</div>
+            <div style="font-size:12px;color:var(--text-muted);">${id}</div>
+          </div>
+          <button class="tts-btn" onclick="speakText('${en}')">🔊</button>
+        </div>
+      `).join('');
+      switchScreen('screen-vocab-cat-detail', 'nav-vocab');
+    }
+
+    /* =====================================================================
+       6. READING, TTS, MIC, WAVEFORM, SPEECH RECOGNITION, LANGUAGETOOL
+       ===================================================================== */
+    const stories = [
+      "Ivy wakes up early every morning. She brushes her teeth and eats a warm breakfast. Then she walks to the park with a happy smile. She loves reading her favorite English book.",
+      "It is a sunny day at the park. Many children play on the green grass. Ivy sits under a big tree and listens to the birds. She feels very calm and happy today."
+    ];
+    let currentStoryWords = [];
+    let isStoryPlaying = false;
+
+    function changeStory() {
+      const idx = parseInt(document.getElementById('story-select').value, 10) || 0;
+      const text = stories[idx];
+      currentStoryWords = text.split(' ');
+      document.getElementById('story-text-container').innerHTML = currentStoryWords
+        .map((w, i) => `<span class="story-word" id="sw-${i}">${w}</span>`).join(' ');
+
+      const detText = document.getElementById('reading-detection-text');
+      const revBadge = document.getElementById('reading-accuracy-badge');
+      const revSummary = document.getElementById('reading-review-summary');
+      if (detText) detText.textContent = 'Hasil deteksi ucapan akan muncul di sini setelah Anda mulai membaca.';
+      if (revBadge) revBadge.textContent = 'Akurasi: -';
+      if (revSummary) revSummary.textContent = 'Mulai rekam suara untuk melihat ringkasan dan akurasi bacaan Anda.';
+    }
+
+    function togglePlayStory() {
+      const btn = document.getElementById('tts-play-btn');
+      if (isStoryPlaying) {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        isStoryPlaying = false;
+        btn.textContent = '▶ Putar Suara (TTS)';
+        return;
+      }
+      const idx = parseInt(document.getElementById('story-select').value, 10) || 0;
+      isStoryPlaying = true;
+      btn.textContent = '⏸ Berhenti';
+      speakText(stories[idx], () => {
+        isStoryPlaying = false;
+        btn.textContent = '▶ Putar Suara (TTS)';
+      });
+    }
+
+    let mediaStream = null;
+    let recognition = null;
+    let isRecording = false;
+    let audioCtx = null;
+    let analyser = null;
+    let waveRafId = null;
+    let reviewWordsData = [];
+    let currentDetailWord = '';
+
+    function showReadingSubView(viewId) {
+      document.querySelectorAll('#screen-reading .reading-subscreen').forEach(v => v.classList.remove('active'));
+      const target = document.getElementById(viewId);
+      if (target) target.classList.add('active');
+      const content = document.getElementById('app-content');
+      if (content) content.scrollTop = 0;
+    }
+
+    function startWaveformVisualizer(stream) {
+      const canvas = document.getElementById('mic-waveform');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      try {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const source = audioCtx.createMediaStreamSource(stream);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        source.connect(analyser);
+        const bufferLength = analyser.frequencyBinCount;
+        const dataArray = new Uint8Array(bufferLength);
+
+        function draw() {
+          waveRafId = requestAnimationFrame(draw);
+          canvas.width = canvas.offsetWidth || 340;
+          canvas.height = canvas.offsetHeight || 64;
+          analyser.getByteTimeDomainData(dataArray);
+          ctx.fillStyle = '#FFEBF0';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#F28DA8';
+          ctx.beginPath();
+          const sliceWidth = canvas.width / bufferLength;
+          let x = 0;
+          for (let i = 0; i < bufferLength; i++) {
+            const v = dataArray[i] / 128.0;
+            const y = (v * canvas.height) / 2;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+            x += sliceWidth;
+          }
+          ctx.lineTo(canvas.width, canvas.height / 2);
+          ctx.stroke();
+        }
+        draw();
+      } catch (e) {}
+    }
+
+    function stopWaveformVisualizer() {
+      if (waveRafId) { cancelAnimationFrame(waveRafId); waveRafId = null; }
+      if (audioCtx) { try { audioCtx.close(); } catch (e) {} audioCtx = null; }
+      analyser = null;
+    }
+
+    function openReadingReviewScreen() {
+      const revBadge = document.getElementById('reading-accuracy-badge');
+      const revSummary = document.getElementById('reading-review-summary');
+      const screenBadge = document.getElementById('review-screen-badge');
+      const screenSummary = document.getElementById('review-screen-summary');
+      const listEl = document.getElementById('missed-words-container');
+
+      if (screenBadge && revBadge) screenBadge.textContent = revBadge.textContent.replace('Akurasi: ', '');
+      if (screenSummary && revSummary) screenSummary.textContent = revSummary.textContent;
+
+      if (!listEl) return;
+      if (reviewWordsData.length === 0) {
+        listEl.innerHTML = `<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:12px;">Belum ada data rekaman untuk ditinjau.</div>`;
+      } else {
+        listEl.innerHTML = reviewWordsData.map((item, i) => {
+          const isClickable = item.statusClass === 'word-yellow' || item.statusClass === 'word-red';
+          const clickAttr = isClickable ? `onclick="openWordDetailScreen(${i})" style="cursor:pointer;margin:3px;"` : `style="margin:3px;"`;
+          return `<span class="story-word ${item.statusClass}" ${clickAttr}>${item.word}</span>`;
+        }).join(' ');
+      }
+      showReadingSubView('reading-view-review');
+    }
+
+    function openWordDetailScreen(index) {
+      const item = reviewWordsData[index];
+      if (!item || (item.statusClass !== 'word-yellow' && item.statusClass !== 'word-red')) return;
+      currentDetailWord = item.word;
+      const statusEl = document.getElementById('detail-word-status');
+      const textEl = document.getElementById('detail-word-text');
+      const noteEl = document.getElementById('detail-word-note');
+
+      if (statusEl) statusEl.textContent = item.statusLabel;
+      if (textEl) textEl.textContent = item.word;
+      if (noteEl) noteEl.textContent = `Kata "${item.word}" belum terdeteksi dengan jelas saat kamu membaca. Dengarkan pengucapannya lalu coba ulangi.`;
+      showReadingSubView('reading-view-detail');
+    }
+
+    function speakDetailWord() {
+      if (currentDetailWord) speakText(currentDetailWord);
+    }
+
+    async function toggleMicRecording() {
+      const btn = document.getElementById('mic-btn');
+      const status = document.getElementById('mic-status');
+      const detText = document.getElementById('reading-detection-text');
+      const revBadge = document.getElementById('reading-accuracy-badge');
+      const revSummary = document.getElementById('reading-review-summary');
+      const openRevBtn = document.getElementById('open-review-list-btn');
+      const waveContainer = document.getElementById('inline-wave-container');
+      const waveTranscript = document.getElementById('wave-live-transcript');
+
+      if (isRecording) {
+        stopMicRecording();
+        return;
+      }
+
+      reviewWordsData = [];
+      if (openRevBtn) openRevBtn.style.display = 'none';
+      currentStoryWords.forEach((_, i) => {
+        const el = document.getElementById(`sw-${i}`);
+        if (el) el.classList.remove('word-green', 'word-yellow', 'word-red');
+      });
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        status.textContent = 'Mikrofon tidak didukung oleh browser ini. Silakan gunakan browser yang mendukung izin mikrofon.';
+        return;
+      }
+
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+        isRecording = true;
+        btn.textContent = '⏹ Stop Rekam';
+        status.textContent = 'Merekam suara... silakan baca cerita di atas.';
+        if (waveContainer) waveContainer.style.display = 'block';
+        if (waveTranscript) waveTranscript.textContent = 'Mendengarkan...';
+
+        startWaveformVisualizer(mediaStream);
+
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SR) {
+          recognition = new SR();
+          recognition.lang = 'en-US';
+          recognition.continuous = true;
+          recognition.interimResults = true;
+          recognition.onresult = (event) => {
+            let spoken = '';
+            for (let i = 0; i < event.results.length; i++) {
+              spoken += event.results[i][0].transcript + ' ';
+            }
+            const cleanSpoken = spoken.trim();
+            if (detText) detText.textContent = cleanSpoken || 'Mendengarkan...';
+            if (waveTranscript) waveTranscript.textContent = cleanSpoken || 'Mendengarkan...';
+
+            const spokenSet = new Set(cleanSpoken.toLowerCase().replace(/[^a-z\s]/g, '').split(/\s+/).filter(Boolean));
+            let matchedCount = 0;
+            const tempReview = [];
+            currentStoryWords.forEach((w, idx) => {
+              const clean = w.toLowerCase().replace(/[^a-z]/g, '');
+              const el = document.getElementById(`sw-${idx}`);
+              if (!el) return;
+              el.classList.remove('word-green', 'word-yellow', 'word-red');
+              if (spokenSet.has(clean)) {
+                el.classList.add('word-green');
+                matchedCount++;
+                tempReview.push({
+                  word: w.replace(/[.,!?]/g, ''),
+                  statusLabel: 'Benar',
+                  statusClass: 'word-green'
+                });
+              } else {
+                el.classList.add('word-yellow');
+                tempReview.push({
+                  word: w.replace(/[.,!?]/g, ''),
+                  statusLabel: 'Kurang / Belum Terbaca',
+                  statusClass: 'word-yellow'
+                });
+              }
+            });
+            reviewWordsData = tempReview;
+
+            const totalWords = currentStoryWords.length || 1;
+            const accuracy = Math.round((matchedCount / totalWords) * 100);
+            if (revBadge) revBadge.textContent = `Akurasi: ${accuracy}%`;
+            if (revSummary) {
+              revSummary.textContent = `${matchedCount} dari ${totalWords} kata terbaca sesuai teks cerita.`;
+            }
+            if (openRevBtn) openRevBtn.style.display = 'flex';
+          };
+          recognition.start();
+        } else {
+          status.textContent = 'Browser tidak mendukung deteksi ucapan otomatis (SpeechRecognition). Rekaman mikrofon tetap aktif tanpa pewarnaan teks.';
+        }
+      } catch (err) {
+        status.textContent = 'Izin mikrofon ditolak atau tidak tersedia. Pastikan Anda mengizinkan akses mikrofon di browser.';
+      }
+    }
+
+    function stopMicRecording() {
+      isRecording = false;
+      const btn = document.getElementById('mic-btn');
+      const status = document.getElementById('mic-status');
+      const waveContainer = document.getElementById('inline-wave-container');
+      const openRevBtn = document.getElementById('open-review-list-btn');
+      if (btn) btn.textContent = '🎤 Mulai Rekam Suara';
+      if (status) status.textContent = 'Rekaman selesai.';
+      if (waveContainer) waveContainer.style.display = 'none';
+      if (openRevBtn && reviewWordsData.length > 0) openRevBtn.style.display = 'flex';
+      stopWaveformVisualizer();
+      if (recognition) { try { recognition.stop(); } catch (e) {} recognition = null; }
+      if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; }
+    }
+
+    async function checkLanguageTool() {
+      const text = document.getElementById('lt-input').value.trim();
+      const out = document.getElementById('lt-result');
+      if (!text) {
+        out.textContent = 'Silakan ketik kalimat bahasa Inggris terlebih dahulu.';
+        return;
+      }
+      out.textContent = 'Memeriksa kalimat...';
+      try {
+        const params = new URLSearchParams({ text, language: 'en-US' });
+        const res = await fetch('https://api.languagetool.org/v2/check', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: params.toString()
+        });
+        if (!res.ok) throw new Error('Limit API atau status error');
+        const data = await res.json();
+        if (!data.matches || data.matches.length === 0) {
+          out.innerHTML = '<strong style="color:#2D7A46;">Kalimat sudah bagus! Tidak ditemukan kesalahan.</strong>';
+        } else {
+          out.innerHTML = data.matches.slice(0, 3).map(m =>
+            `<div style="margin-bottom:6px;">• ${m.message} ${m.replacements && m.replacements[0] ? `(Saran: <strong>${m.replacements[0].value}</strong>)` : ''}</div>`
+          ).join('');
+        }
+      } catch (e) {
+        out.textContent = 'Tidak dapat terhubung ke LanguageTool (offline / limit API). Silakan coba lagi nanti.';
+      }
+    }
+
+    /* =====================================================================
+       7. FEEDBACK SPESIFIK UNTUK 4 GAME (reasonRight, reasonWrong, answerText)
+       ===================================================================== */
+    function renderFeedback(elId, isCorrect, question, userChoice = null) {
+      const box = document.getElementById(elId);
+      if (!box) return;
+
+      const q = question || {};
+      const answerText = q.answerText || '';
+      const reasonRight = q.reasonRight
+        ? q.reasonRight
+        : answerText
+          ? `Bentuk "${answerText}" sudah sesuai dengan pola kalimat pada soal ini.`
+          : 'Pilihan ini sesuai dengan konteks dan struktur kalimat.';
+
+      let wrongDetail = '';
+      if (q.reasonWrong && typeof q.reasonWrong === 'object' && userChoice !== null) {
+        wrongDetail = q.reasonWrong[userChoice] || '';
+      } else if (typeof q.reasonWrong === 'string') {
+        wrongDetail = q.reasonWrong;
+      }
+
+      if (isCorrect) {
+        box.className = 'game-feedback-box feedback-right';
+        box.textContent = `Benar! ${reasonRight}`;
+      } else {
+        const wrongPart = wrongDetail ? `${wrongDetail} ` : '';
+        const correctPart = answerText
+          ? `Jawaban benar: ${answerText} karena ${reasonRight}`
+          : reasonRight;
+        box.className = 'game-feedback-box feedback-wrong';
+        box.textContent = `Kurang tepat. ${wrongPart}${correctPart}`;
+      }
+      box.style.display = 'block';
+    }
+
+    function hideFeedback(elId) {
+      const box = document.getElementById(elId);
+      if (box) {
+        box.style.display = 'none';
+        box.textContent = '';
+      }
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /* =====================================================================
+       8. BANK SOAL & LOGIKA 4 MODE GAME (10 SOAL/SESI, BANK 30–45 SOAL/GAME)
+       ===================================================================== */
+    const QUESTIONS_PER_SESSION = 10;
+
+    // GAME 1: TEBAK-TEBAKAN (45 SOAL UNIK)
+    const quizPool = [
+      { q: 'Manakah yang termasuk Noun (kata benda)?', opts: ['Run', 'Happy', 'Book', 'Quickly'], ans: 2, answerText: 'Book', reasonRight: 'Book adalah nama benda sehingga termasuk Noun.', reasonWrong: 'Opsi lain adalah verb, adjective, atau adverb.' },
+      { q: 'She ___ a student.', opts: ['am', 'is', 'are', 'were'], ans: 1, answerText: 'is', reasonRight: 'Subjek tunggal "She" pada Present memakai to be "is".', reasonWrong: 'am khusus untuk I, sedangkan are/were untuk subjek jamak.' },
+      { q: 'Bentuk V2 dari kata "go" adalah...', opts: ['goed', 'gone', 'went', 'going'], ans: 2, answerText: 'went', reasonRight: 'Go adalah irregular verb dengan perubahan go - went - gone.', reasonWrong: 'Go tidak berakhiran -ed; gone adalah V3 dan going adalah V-ing.' },
+      { q: 'I saw ___ apple on the table.', opts: ['a', 'an', 'the', 'many'], ans: 1, answerText: 'an', reasonRight: 'Apple diawali bunyi vokal sehingga menggunakan artikel "an".', reasonWrong: 'Artikel "a" digunakan untuk bunyi konsonan.' },
+      { q: 'You ___ rest if you are tired.', opts: ['should', 'can', 'is', 'are'], ans: 0, answerText: 'should', reasonRight: 'Modal "should" tepat untuk memberikan saran.', reasonWrong: 'Modal "can" menyatakan kemampuan, bukan saran.' },
+      { q: 'They ___ football yesterday.', opts: ['play', 'plays', 'played', 'playing'], ans: 2, answerText: 'played', reasonRight: 'Keterangan waktu "yesterday" menandakan Simple Past (V2).', reasonWrong: 'Play/plays adalah bentuk Present.' },
+      { q: 'Manakah yang termasuk Adjective (kata sifat)?', opts: ['Table', 'Smart', 'Slowly', 'Eat'], ans: 1, answerText: 'Smart', reasonRight: 'Smart menerangkan sifat seseorang sehingga termasuk Adjective.', reasonWrong: 'Table adalah noun, slowly adalah adverb, dan eat adalah verb.' },
+      { q: 'We ___ happy right now.', opts: ['am', 'is', 'are', 'was'], ans: 2, answerText: 'are', reasonRight: 'Subjek jamak "We" pada Present memakai to be "are".', reasonWrong: 'am untuk I, is untuk tunggal, dan was untuk lampau.' },
+      { q: 'Bentuk V3 dari kata "eat" adalah...', opts: ['ate', 'eaten', 'eating', 'eats'], ans: 1, answerText: 'eaten', reasonRight: 'Perubahan irregular verb eat adalah eat - ate - eaten.', reasonWrong: 'ate adalah V2, eating adalah V-ing.' },
+      { q: 'He ___ to school by bus every morning.', opts: ['go', 'goes', 'went', 'going'], ans: 1, answerText: 'goes', reasonRight: 'Subjek tunggal "He" pada kebiasaan (Simple Present) memakai verb + es.', reasonWrong: 'Gunakan goes untuk He/She/It di Simple Present.' },
+      { q: 'The cat is sleeping ___ the bed.', opts: ['in', 'on', 'under', 'at'], ans: 2, answerText: 'under', reasonRight: 'Preposition "under" tepat untuk posisi di bawah tempat tidur.', reasonWrong: 'Konteks kalimat ini paling lazim memakai under atau on.' },
+      { q: 'I like tea ___ coffee.', opts: ['but', 'or', 'and', 'so'], ans: 2, answerText: 'and', reasonRight: 'Conjunction "and" menggabungkan dua hal yang setara.', reasonWrong: 'but untuk kontras, or untuk pilihan, so untuk akibat.' },
+      { q: 'She ___ her homework last night.', opts: ['finish', 'finishes', 'finished', 'finishing'], ans: 2, answerText: 'finished', reasonRight: 'Waktu "last night" menandakan Simple Past (V2).', reasonWrong: 'Finish/finishes adalah bentuk Present.' },
+      { q: 'Manakah yang termasuk Adverb (kata keterangan)?', opts: ['Quickly', 'Quick', 'Cat', 'Jump'], ans: 0, answerText: 'Quickly', reasonRight: 'Adverb cara umumnya berakhiran -ly seperti "quickly".', reasonWrong: 'Quick adalah adjective, cat noun, jump verb.' },
+      { q: 'There are ___ books on the desk.', opts: ['much', 'a little', 'many', 'an'], ans: 2, answerText: 'many', reasonRight: 'Books adalah benda terhitung jamak sehingga memakai "many".', reasonWrong: 'much dan a little untuk benda tak terhitung.' },
+      { q: 'I ___ studying English now.', opts: ['am', 'is', 'are', 'be'], ans: 0, answerText: 'am', reasonRight: 'Subjek "I" selalu berpasangan dengan to be "am" pada Present Continuous.', reasonWrong: 'is untuk he/she/it, are untuk you/we/they.' },
+      { q: 'Bentuk V2 dari kata "write" adalah...', opts: ['writed', 'written', 'wrote', 'writing'], ans: 2, answerText: 'wrote', reasonRight: 'Perubahan write adalah write - wrote - written.', reasonWrong: 'written adalah V3, writed bukan bentuk baku.' },
+      { q: 'She bought ___ umbrella because it rained.', opts: ['a', 'an', 'many', 'few'], ans: 1, answerText: 'an', reasonRight: 'Umbrella diawali bunyi vokal sehingga memakai artikel "an".', reasonWrong: 'Artikel "a" untuk bunyi konsonan.' },
+      { q: '___ you like music?', opts: ['Does', 'Do', 'Is', 'Are'], ans: 1, answerText: 'Do', reasonRight: 'Pertanyaan Simple Present untuk subjek "you" memakai "Do".', reasonWrong: 'Does hanya untuk he/she/it.' },
+      { q: 'He is ___ than his brother.', opts: ['tall', 'taller', 'tallest', 'more tall'], ans: 1, answerText: 'taller', reasonRight: 'Perbandingan dua hal (Comparative) dari "tall" adalah "taller".', reasonWrong: 'Gunakan -er untuk kata sifat pendek.' },
+      { q: 'They ___ visit Bali next week.', opts: ['will', 'did', 'was', 'has'], ans: 0, answerText: 'will', reasonRight: 'Keterangan "next week" menandakan Simple Future (will + V1).', reasonWrong: 'did dan was adalah bentuk lampau.' },
+      { q: 'I have ___ my breakfast.', opts: ['eat', 'ate', 'eaten', 'eating'], ans: 2, answerText: 'eaten', reasonRight: 'Present Perfect memakai pola have/has + V3 (eaten).', reasonWrong: 'Setelah have dalam Present Perfect wajib memakai V3.' },
+      { q: 'We stayed home ___ it was raining.', opts: ['and', 'but', 'because', 'or'], ans: 2, answerText: 'because', reasonRight: 'Conjunction "because" menyatakan hubungan sebab-akibat.', reasonWrong: 'and menambah informasi, but menyatakan pertentangan.' },
+      { q: 'Bentuk V2 dari kata "buy" adalah...', opts: ['buyed', 'bought', 'buys', 'buying'], ans: 1, answerText: 'bought', reasonRight: 'Buy adalah irregular verb: buy - bought - bought.', reasonWrong: 'Buy tidak berakhiran -ed.' },
+      { q: 'The book was ___ by Ivy.', opts: ['read', 'reads', 'reading', 'to read'], ans: 0, answerText: 'read', reasonRight: 'Passive Voice memakai pola be + V3 (read dibaca /red/).', reasonWrong: 'Gunakan V3 setelah to be pada kalimat pasif.' },
+      { q: '___ is your favorite color?', opts: ['Who', 'Where', 'What', 'When'], ans: 2, answerText: 'What', reasonRight: 'Question word "What" digunakan untuk menanyakan benda/pilihan.', reasonWrong: 'Who untuk orang, Where untuk tempat, When untuk waktu.' },
+      { q: 'She can ___ very well.', opts: ['sing', 'sings', 'sang', 'singing'], ans: 0, answerText: 'sing', reasonRight: 'Setelah modal "can" kata kerja wajib bentuk dasar (V1).', reasonWrong: 'Kata kerja setelah modal tidak boleh ditambah -s atau -ing.' },
+      { q: 'My father ___ in a hospital.', opts: ['work', 'works', 'working', 'worked to'], ans: 1, answerText: 'works', reasonRight: 'Subjek tunggal "My father" memakai verb + s pada Simple Present.', reasonWrong: 'Subjek tunggal butuh akhiran -s.' },
+      { q: 'We met ___ 7 AM this morning.', opts: ['in', 'on', 'at', 'under'], ans: 2, answerText: 'at', reasonRight: 'Preposition "at" digunakan untuk waktu/jam spesifik.', reasonWrong: 'in untuk bulan/tahun, on untuk hari/tanggal.' },
+      { q: 'If it rains, I ___ stay home.', opts: ['will', 'did', 'am', 'was'], ans: 0, answerText: 'will', reasonRight: 'First Conditional memakai pola If + Present, S + will + V1.', reasonWrong: 'Klausa hasil pada First Conditional memakai will.' },
+      { q: 'Bentuk V2 dari kata "speak" adalah...', opts: ['speaked', 'spoke', 'spoken', 'speaking'], ans: 1, answerText: 'spoke', reasonRight: 'Speak adalah irregular verb: speak - spoke - spoken.', reasonWrong: 'spoken adalah V3 dan speaked bukan bentuk baku.' },
+      { q: 'There is ___ water in the bottle.', opts: ['many', 'a few', 'a little', 'several'], ans: 2, answerText: 'a little', reasonRight: 'Water adalah benda tak terhitung sehingga memakai "a little".', reasonWrong: 'many, a few, dan several untuk benda terhitung.' },
+      { q: 'Manakah yang termasuk Pronoun (kata ganti)?', opts: ['Beautiful', 'They', 'Walk', 'Garden'], ans: 1, answerText: 'They', reasonRight: 'They adalah kata ganti orang ketiga jamak (Pronoun).', reasonWrong: 'Opsi lain adalah adjective, verb, dan noun.' },
+      { q: 'She ___ watching TV when I called.', opts: ['is', 'are', 'was', 'were'], ans: 2, answerText: 'was', reasonRight: 'Past Continuous untuk subjek tunggal "She" memakai "was".', reasonWrong: 'is/are untuk Present, were untuk subjek jamak.' },
+      { q: '___ do you live?', opts: ['What', 'Who', 'Where', 'Why'], ans: 2, answerText: 'Where', reasonRight: 'Question word "Where" digunakan untuk menanyakan tempat.', reasonWrong: 'What untuk benda, Who untuk orang, Why untuk alasan.' },
+      { q: 'Bentuk V3 dari kata "see" adalah...', opts: ['saw', 'seen', 'seeing', 'sees'], ans: 1, answerText: 'seen', reasonRight: 'Perubahan irregular verb see adalah see - saw - seen.', reasonWrong: 'saw adalah V2, seeing adalah V-ing.' },
+      { q: 'I was tired, ___ I went to bed early.', opts: ['because', 'but', 'so', 'or'], ans: 2, answerText: 'so', reasonRight: 'Conjunction "so" menunjukkan hasil atau akibat.', reasonWrong: 'because menunjukkan sebab, but menunjukkan pertentangan.' },
+      { q: 'Mount Everest is the ___ mountain in the world.', opts: ['high', 'higher', 'highest', 'more high'], ans: 2, answerText: 'highest', reasonRight: 'Superlative (paling) untuk kata pendek memakai akhiran -est.', reasonWrong: 'higher hanya untuk perbandingan dua hal.' },
+      { q: 'They ___ not here yesterday.', opts: ['was', 'were', 'are', 'is'], ans: 1, answerText: 'were', reasonRight: 'Subjek jamak "They" pada Simple Past memakai "were".', reasonWrong: 'was untuk tunggal, are/is untuk Present.' },
+      { q: '___ she speak English?', opts: ['Do', 'Does', 'Is', 'Are'], ans: 1, answerText: 'Does', reasonRight: 'Pertanyaan Simple Present untuk subjek tunggal "she" memakai "Does".', reasonWrong: 'Do untuk I/you/we/they.' },
+      { q: 'He speaks very ___.', opts: ['polite', 'politely', 'politeness', 'politer'], ans: 1, answerText: 'politely', reasonRight: 'Adverb "politely" menerangkan kata kerja "speaks".', reasonWrong: 'polite adalah adjective, politeness adalah noun.' },
+      { q: 'Bentuk V2 dari kata "take" adalah...', opts: ['taked', 'took', 'taken', 'taking'], ans: 1, answerText: 'took', reasonRight: 'Take adalah irregular verb: take - took - taken.', reasonWrong: 'taken adalah V3 dan taked bukan bentuk baku.' },
+      { q: 'I want to buy ___ new bag.', opts: ['a', 'an', 'many', 'much'], ans: 0, answerText: 'a', reasonRight: 'New diawali bunyi konsonan /n/ sehingga memakai artikel "a".', reasonWrong: 'an hanya untuk bunyi vokal.' },
+      { q: 'We will meet ___ Monday.', opts: ['in', 'on', 'at', 'by'], ans: 1, answerText: 'on', reasonRight: 'Preposition "on" digunakan untuk nama hari dan tanggal.', reasonWrong: 'at untuk jam, in untuk bulan atau tahun.' },
+      { q: 'She has ___ in Jakarta since 2020.', opts: ['live', 'lives', 'lived', 'living'], ans: 2, answerText: 'lived', reasonRight: 'Present Perfect memakai pola has + V3 (lived).', reasonWrong: 'Setelah has wajib menggunakan bentuk V3.' }
+    ];
+
+    let quizSession = [];
+    let quizIdx = 0;
+    let quizScore = 0;
+
+    function openQuizGame() {
+      quizSession = shuffleArray(quizPool).slice(0, QUESTIONS_PER_SESSION);
+      quizIdx = 0;
+      quizScore = 0;
+      renderQuizQuestion();
+      switchScreen('screen-game-quiz', 'nav-beranda');
+    }
+
+    function renderQuizQuestion() {
+      const q = quizSession[quizIdx];
+      document.getElementById('quiz-score').textContent = `Skor: ${quizScore} / ${quizSession.length}`;
+      document.getElementById('quiz-progress').textContent = `Soal ${quizIdx + 1} / ${quizSession.length}`;
+      document.getElementById('quiz-question').textContent = q.q;
+      document.getElementById('quiz-next-btn').style.display = 'none';
+      hideFeedback('quiz-feedback');
+      document.getElementById('quiz-options').innerHTML = q.opts.map((opt, idx) =>
+        `<button class="quiz-option" id="qopt-${idx}" onclick="answerQuiz(${idx})">${String.fromCharCode(65 + idx)}. ${opt}</button>`
+      ).join('');
+    }
+
+    function answerQuiz(choice) {
+      const q = quizSession[quizIdx];
+      const isCorrect = choice === q.ans;
+      if (isCorrect) quizScore++;
+      document.querySelectorAll('#quiz-options .quiz-option').forEach((b, i) => {
+        b.disabled = true;
+        if (i === q.ans) b.classList.add('selected-right');
+        else if (i === choice && !isCorrect) b.classList.add('selected-wrong');
+      });
+      document.getElementById('quiz-score').textContent = `Skor: ${quizScore} / ${quizSession.length}`;
+      renderFeedback('quiz-feedback', isCorrect, q, choice);
+      const nextBtn = document.getElementById('quiz-next-btn');
+      nextBtn.style.display = 'flex';
+      nextBtn.textContent = quizIdx < quizSession.length - 1 ? 'Soal Berikutnya →' : 'Main Lagi / Acak Ulang';
+    }
+
+    function nextQuizQuestion() {
+      if (quizIdx < quizSession.length - 1) {
+        quizIdx++;
+        renderQuizQuestion();
+      } else {
+        openQuizGame();
+      }
+    }
+
+    // GAME 2: RAKIT KALIMAT (45 SOAL UNIK)
+    const buildPool = [
+      { hint: 'Saya makan apel setiap hari', words: ['I', 'eat', 'apples', 'every', 'day'], answerText: 'I eat apples every day', reasonRight: 'Pola Simple Present adalah S + V1 + O + keterangan waktu.', reasonWrong: 'Periksa urutan subjek, kata kerja, objek, dan waktu.' },
+      { hint: 'Dia sedang membaca buku', words: ['She', 'is', 'reading', 'a', 'book'], answerText: 'She is reading a book', reasonRight: 'Present Continuous memakai pola S + is + V-ing + O.', reasonWrong: 'Pastikan to be "is" berada tepat sebelum V-ing.' },
+      { hint: 'Buku itu ada di atas meja', words: ['The', 'book', 'is', 'on', 'the', 'table'], answerText: 'The book is on the table', reasonRight: 'Preposition "on" menyatakan posisi menempel di atas permukaan.', reasonWrong: 'Urutan frasa benda dan kata depan belum tepat.' },
+      { hint: 'Mereka pergi ke sekolah kemarin', words: ['They', 'went', 'to', 'school', 'yesterday'], answerText: 'They went to school yesterday', reasonRight: 'Kejadian lampau memakai V2 "went" dan keterangan "yesterday" di akhir.', reasonWrong: 'Pastikan kata kerja lampau mengikuti subjek "They".' },
+      { hint: 'Kita bisa belajar bersama', words: ['We', 'can', 'study', 'together'], answerText: 'We can study together', reasonRight: 'Setelah modal "can" langsung diikuti kata kerja dasar V1.', reasonWrong: 'Modal harus diletakkan setelah subjek dan sebelum V1.' },
+      { hint: 'Saya minum air hangat', words: ['I', 'drink', 'warm', 'water'], answerText: 'I drink warm water', reasonRight: 'Adjective "warm" diletakkan sebelum noun "water".', reasonWrong: 'Dalam bahasa Inggris, kata sifat berada di depan kata benda.' },
+      { hint: 'Dia (lk) berlari sangat cepat', words: ['He', 'runs', 'very', 'fast'], answerText: 'He runs very fast', reasonRight: 'Subjek tunggal "He" memakai "runs", diikuti adverb "very fast".', reasonWrong: 'Letakkan keterangan cara setelah kata kerja.' },
+      { hint: 'Kami suka bermain sepak bola', words: ['We', 'like', 'to', 'play', 'football'], answerText: 'We like to play football', reasonRight: 'Pola S + like + to + V1 + O sudah tepat.', reasonWrong: 'Periksa posisi "to play" setelah "like".' },
+      { hint: 'Kucing itu tidur di bawah kursi', words: ['The', 'cat', 'sleeps', 'under', 'the', 'chair'], answerText: 'The cat sleeps under the chair', reasonRight: 'Preposition "under" menjelaskan posisi kucing di bawah kursi.', reasonWrong: 'Pastikan subjek diikuti kata kerja "sleeps".' },
+      { hint: 'Ibu saya memasak di dapur', words: ['My', 'mother', 'cooks', 'in', 'the', 'kitchen'], answerText: 'My mother cooks in the kitchen', reasonRight: 'Subjek tunggal "My mother" memakai verb + s lalu keterangan tempat.', reasonWrong: 'Keterangan tempat berada di akhir kalimat.' },
+      { hint: 'Kamu sebaiknya beristirahat sekarang', words: ['You', 'should', 'rest', 'now'], answerText: 'You should rest now', reasonRight: 'Modal "should" diikuti V1 "rest" dan waktu "now".', reasonWrong: 'Urutan saran adalah S + should + V1.' },
+      { hint: 'Saya punya dua buku baru', words: ['I', 'have', 'two', 'new', 'books'], answerText: 'I have two new books', reasonRight: 'Jumlah dan kata sifat mendahului kata benda jamak "books".', reasonWrong: 'Urutan yang benar: angka + sifat + benda.' },
+      { hint: 'Hari ini sangat cerah', words: ['Today', 'is', 'very', 'sunny'], answerText: 'Today is very sunny', reasonRight: 'Subjek waktu "Today" dihubungkan dengan to be "is" dan sifat.', reasonWrong: 'Gunakan to be "is" sebelum kata sifat.' },
+      { hint: 'Dia (pr) sedang menulis surat', words: ['She', 'is', 'writing', 'a', 'letter'], answerText: 'She is writing a letter', reasonRight: 'Pola Present Continuous: She + is + writing + a letter.', reasonWrong: 'To be "is" harus tepat sebelum V-ing.' },
+      { hint: 'Saya akan meneleponmu malam ini', words: ['I', 'will', 'call', 'you', 'tonight'], answerText: 'I will call you tonight', reasonRight: 'Simple Future memakai pola S + will + V1 + O + waktu.', reasonWrong: 'Letakkan "will" sebelum kata kerja "call".' },
+      { hint: 'Mereka tinggal di sebuah kota besar', words: ['They', 'live', 'in', 'a', 'big', 'city'], answerText: 'They live in a big city', reasonRight: 'Adjective "big" diletakkan sebelum noun "city".', reasonWrong: 'Urutan frasa benda: a + big + city.' },
+      { hint: 'Buka bukumu sekarang', words: ['Open', 'your', 'book', 'now'], answerText: 'Open your book now', reasonRight: 'Kalimat perintah diawali kata kerja dasar (V1) "Open".', reasonWrong: 'Awali dengan kata kerja perintah.' },
+      { hint: 'Dia (lk) tidak suka kopi', words: ['He', 'does', 'not', 'like', 'coffee'], answerText: 'He does not like coffee', reasonRight: 'Negatif Simple Present untuk He memakai "does not + V1".', reasonWrong: 'Gunakan "does not" sebelum kata kerja "like".' },
+      { hint: 'Saya sudah menyelesaikan PR saya', words: ['I', 'have', 'finished', 'my', 'homework'], answerText: 'I have finished my homework', reasonRight: 'Present Perfect memakai pola I + have + V3 + O.', reasonWrong: 'Letakkan "have finished" setelah subjek "I".' },
+      { hint: 'Burung itu terbang tinggi', words: ['The', 'bird', 'flies', 'high'], answerText: 'The bird flies high', reasonRight: 'Subjek tunggal "The bird" memakai "flies".', reasonWrong: 'Urutan: S + V + adverb.' },
+      { hint: 'Kami bertemu jam tujuh pagi', words: ['We', 'meet', 'at', 'seven', 'AM'], answerText: 'We meet at seven AM', reasonRight: 'Preposition "at" dipakai untuk jam spesifik.', reasonWrong: 'Pastikan "at" berada tepat sebelum jam.' },
+      { hint: 'Dia (pr) adalah guru saya', words: ['She', 'is', 'my', 'teacher'], answerText: 'She is my teacher', reasonRight: 'To be "is" menghubungkan subjek "She" dengan profesi.', reasonWrong: 'Gunakan pola S + to be + pelengkap.' },
+      { hint: 'Anjing itu sangat ramah', words: ['The', 'dog', 'is', 'very', 'friendly'], answerText: 'The dog is very friendly', reasonRight: 'To be "is" diikuti keterangan "very" dan adjective "friendly".', reasonWrong: 'Urutan sifat yang tepat adalah "very friendly".' },
+      { hint: 'Tolong bicara dengan perlahan', words: ['Please', 'speak', 'slowly'], answerText: 'Please speak slowly', reasonRight: 'Kata "Please" mengawali permintaan sopan diikuti V1 + adverb.', reasonWrong: 'Letakkan "slowly" setelah kata kerja "speak".' },
+      { hint: 'Saya suka teh dan kopi', words: ['I', 'like', 'tea', 'and', 'coffee'], answerText: 'I like tea and coffee', reasonRight: 'Conjunction "and" menghubungkan dua kata benda.', reasonWrong: 'Letakkan "and" di antara tea dan coffee.' },
+      { hint: 'Mereka bermain di taman', words: ['They', 'play', 'in', 'the', 'park'], answerText: 'They play in the park', reasonRight: 'Pola S + V + preposition + tempat.', reasonWrong: 'Keterangan tempat diletakkan di akhir.' },
+      { hint: 'Dia (lk) membeli tas baru', words: ['He', 'bought', 'a', 'new', 'bag'], answerText: 'He bought a new bag', reasonRight: 'V2 "bought" menyatakan kejadian lampau.', reasonWrong: 'Adjective "new" berada sebelum "bag".' },
+      { hint: 'Kami harus belajar hari ini', words: ['We', 'must', 'study', 'today'], answerText: 'We must study today', reasonRight: 'Modal "must" diikuti V1 "study".', reasonWrong: 'Letakkan "must" setelah subjek "We".' },
+      { hint: 'Jendela itu dekat pintu', words: ['The', 'window', 'is', 'near', 'the', 'door'], answerText: 'The window is near the door', reasonRight: 'Preposition "near" menunjukkan posisi yang dekat.', reasonWrong: 'Periksa urutan subjek dan to be "is".' },
+      { hint: 'Dia (pr) selalu tersenyum dengan ceria', words: ['She', 'always', 'smiles', 'happily'], answerText: 'She always smiles happily', reasonRight: 'Adverb frekuensi "always" diletakkan sebelum verb utama.', reasonWrong: 'Urutan: S + always + verb + adverb.' },
+      { hint: 'Ayah saya bekerja di kantor', words: ['My', 'father', 'works', 'in', 'an', 'office'], answerText: 'My father works in an office', reasonRight: 'Subjek tunggal memakai verb + s, lalu "in an office".', reasonWrong: 'Periksa artikel "an" sebelum "office".' },
+      { hint: 'Kami sedang makan siang sekarang', words: ['We', 'are', 'eating', 'lunch', 'now'], answerText: 'We are eating lunch now', reasonRight: 'Present Continuous: We + are + V-ing + O + waktu.', reasonWrong: 'Pastikan "are eating" berada setelah subjek.' },
+      { hint: 'Kamar ini sangat bersih', words: ['This', 'room', 'is', 'very', 'clean'], answerText: 'This room is very clean', reasonRight: 'Pola S + is + very + adjective.', reasonWrong: 'Urutan: This room + is + very clean.' },
+      { hint: 'Saya bangun pukul enam pagi', words: ['I', 'wake', 'up', 'at', 'six', 'AM'], answerText: 'I wake up at six AM', reasonRight: 'Phrasal verb "wake up" diikuti "at" sebelum jam.', reasonWrong: 'Letakkan "at" tepat sebelum waktu.' },
+      { hint: 'Dia (lk) bisa bermain gitar', words: ['He', 'can', 'play', 'the', 'guitar'], answerText: 'He can play the guitar', reasonRight: 'Modal "can" diikuti V1 "play" dan objek alat musik.', reasonWrong: 'Urutan: S + can + play + the guitar.' },
+      { hint: 'Anak-anak itu sedang bernyanyi', words: ['The', 'children', 'are', 'singing'], answerText: 'The children are singing', reasonRight: 'Subjek jamak "The children" berpasangan dengan "are".', reasonWrong: 'Gunakan to be "are" sebelum V-ing.' },
+      { hint: 'Saya lupa membawa payung saya', words: ['I', 'forgot', 'to', 'bring', 'my', 'umbrella'], answerText: 'I forgot to bring my umbrella', reasonRight: 'Pola S + V2 + to + V1 + O.', reasonWrong: 'Letakkan "to bring" setelah "forgot".' },
+      { hint: 'Tolong tutup pintu itu', words: ['Please', 'close', 'the', 'door'], answerText: 'Please close the door', reasonRight: 'Permintaan sopan diawali "Please" diikuti V1 dan objek.', reasonWrong: 'Kata kerja "close" berada tepat setelah "Please".' },
+      { hint: 'Dia (pr) mengunjungi neneknya kemarin', words: ['She', 'visited', 'her', 'grandmother', 'yesterday'], answerText: 'She visited her grandmother yesterday', reasonRight: 'Simple Past memakai V2 "visited" dan waktu di akhir.', reasonWrong: 'Keterangan waktu diletakkan di akhir kalimat.' },
+      { hint: 'Air ini terlalu dingin', words: ['This', 'water', 'is', 'too', 'cold'], answerText: 'This water is too cold', reasonRight: 'Kata "too" diletakkan sebelum adjective "cold".', reasonWrong: 'Urutan: This water + is + too cold.' },
+      { hint: 'Kami akan pergi besok', words: ['We', 'will', 'go', 'tomorrow'], answerText: 'We will go tomorrow', reasonRight: 'Simple Future: We + will + go + tomorrow.', reasonWrong: 'Letakkan "will" sebelum kata kerja "go".' },
+      { hint: 'Buku-buku itu ada di tas saya', words: ['Those', 'books', 'are', 'in', 'my', 'bag'], answerText: 'Those books are in my bag', reasonRight: 'Subjek jamak "Those books" memakai to be "are".', reasonWrong: 'Gunakan "in my bag" di akhir kalimat.' },
+      { hint: 'Saya mencuci tangan saya', words: ['I', 'wash', 'my', 'hands'], answerText: 'I wash my hands', reasonRight: 'Pola Simple Present: S + V1 + objek kepemilikan.', reasonWrong: 'Urutan: I + wash + my hands.' },
+      { hint: 'Dia (lk) menulis dengan rapi', words: ['He', 'writes', 'very', 'neatly'], answerText: 'He writes very neatly', reasonRight: 'Subjek tunggal "He" memakai "writes" diikuti adverb.', reasonWrong: 'Letakkan "very neatly" setelah kata kerja.' },
+      { hint: 'Apakah kamu suka es krim', words: ['Do', 'you', 'like', 'ice', 'cream'], answerText: 'Do you like ice cream', reasonRight: 'Kalimat tanya Simple Present diawali "Do" untuk "you".', reasonWrong: 'Awali pertanyaan dengan "Do".' }
+    ];
+
+    let buildSession = [];
+    let currentBuildIdx = 0;
+    let buildSelected = [];
+    let buildShuffled = [];
+
+    function openBuildGame() {
+      buildSession = shuffleArray(buildPool).slice(0, QUESTIONS_PER_SESSION);
+      currentBuildIdx = 0;
+      renderBuildSentence();
+      switchScreen('screen-game-build', 'nav-beranda');
+    }
+
+    function renderBuildSentence() {
+      const item = buildSession[currentBuildIdx];
+      buildSelected = [];
+      buildShuffled = shuffleArray(item.words);
+      document.getElementById('build-progress').textContent = `${currentBuildIdx + 1} / ${buildSession.length}`;
+      document.getElementById('build-hint').textContent = item.hint;
+      document.getElementById('build-next-btn').style.display = 'none';
+      hideFeedback('build-feedback');
+      drawBuildChips();
+    }
+
+    function drawBuildChips() {
+      document.getElementById('build-answer-area').innerHTML = buildSelected.map((w, i) =>
+        `<span class="word-chip" style="background:#FFFFFF;" onclick="removeBuildWord(${i})">${w}</span>`
+      ).join('');
+      document.getElementById('build-pool-area').innerHTML = buildShuffled.map((w, i) =>
+        `<span class="word-chip" onclick="pickBuildWord(${i})">${w}</span>`
+      ).join('');
+    }
+
+    function pickBuildWord(idx) {
+      buildSelected.push(buildShuffled[idx]);
+      buildShuffled.splice(idx, 1);
+      drawBuildChips();
+    }
+
+    function removeBuildWord(idx) {
+      buildShuffled.push(buildSelected[idx]);
+      buildSelected.splice(idx, 1);
+      drawBuildChips();
+    }
+
+    function resetBuildSelection() {
+      const item = buildSession[currentBuildIdx];
+      buildSelected = [];
+      buildShuffled = shuffleArray(item.words);
+      hideFeedback('build-feedback');
+      drawBuildChips();
+    }
+
+    function checkBuildSentence() {
+      const item = buildSession[currentBuildIdx];
+      if (!buildSelected.length) return;
+      const userSentence = buildSelected.join(' ').trim();
+      const isCorrect = userSentence.toLowerCase() === item.answerText.toLowerCase();
+      renderFeedback('build-feedback', isCorrect, item, userSentence);
+      const nextBtn = document.getElementById('build-next-btn');
+      nextBtn.style.display = 'flex';
+      nextBtn.textContent = currentBuildIdx < buildSession.length - 1 ? 'Kalimat Berikutnya →' : 'Main Lagi / Acak Ulang';
+    }
+
+    function nextBuildSentence() {
+      if (currentBuildIdx < buildSession.length - 1) {
+        currentBuildIdx++;
+        renderBuildSentence();
+      } else {
+        openBuildGame();
+      }
+    }
+
+    // GAME 3: TANTANGAN DENGAR (30 SOAL UNIK)
+    const listenPool = [
+      { audio: 'Good morning, Ivy', opts: ['Good evening, Ivy', 'Good morning, Ivy', 'Good night, Ivy', 'Goodbye, Ivy'], ans: 1, answerText: 'Good morning, Ivy', reasonRight: 'Frasa sapaan pagi yang terdengar adalah "Good morning, Ivy".', reasonWrong: 'Kata waktu sapaan tidak cocok dengan audio.' },
+      { audio: 'She has a cute cat', opts: ['She has a cute hat', 'She has a cute mat', 'She has a cute cat', 'She has a blue cat'], ans: 2, answerText: 'She has a cute cat', reasonRight: 'Audio menyebutkan hewan "cat" (kucing), bukan hat atau mat.', reasonWrong: 'Perhatikan konsonan awal kata benda di akhir kalimat.' },
+      { audio: 'We walk to school', opts: ['We talk to school', 'We walk to school', 'We work at school', 'We wait at school'], ans: 1, answerText: 'We walk to school', reasonRight: 'Kata kerja yang diucapkan adalah "walk" (berjalan).', reasonWrong: 'Bunyi kata kerja berbeda dengan audio target.' },
+      { audio: 'Open your book', opts: ['Close your book', 'Open your bag', 'Open your book', 'Read your book'], ans: 2, answerText: 'Open your book', reasonRight: 'Instruksi pada audio adalah membuka buku ("Open your book").', reasonWrong: 'Perhatikan kata kerja perintah dan objek di akhir.' },
+      { audio: 'I drink warm water', opts: ['I drink cold water', 'I eat warm bread', 'I drink warm water', 'I like warm tea'], ans: 2, answerText: 'I drink warm water', reasonRight: 'Audio menyebutkan "drink warm water" (minum air hangat).', reasonWrong: 'Kata sifat atau kata bendanya tidak sesuai dengan audio.' },
+      { audio: 'Close the window please', opts: ['Open the window please', 'Close the door please', 'Close the window please', 'Clean the window please'], ans: 2, answerText: 'Close the window please', reasonRight: 'Audio meminta untuk menutup jendela.', reasonWrong: 'Perhatikan kata kerja dan benda yang disebut.' },
+      { audio: 'He reads a newspaper', opts: ['He writes a letter', 'He reads a newspaper', 'He reads a magazine', 'He buys a newspaper'], ans: 1, answerText: 'He reads a newspaper', reasonRight: 'Kata benda yang diucapkan adalah "newspaper" (koran).', reasonWrong: 'Bunyi objek tidak sesuai dengan audio.' },
+      { audio: 'They play in the garden', opts: ['They stay in the garden', 'They play in the park', 'They play in the garden', 'They work in the garden'], ans: 2, answerText: 'They play in the garden', reasonRight: 'Audio menyebutkan bermain di "garden" (taman/kebun).', reasonWrong: 'Periksa kembali tempat atau kata kerjanya.' },
+      { audio: 'Today is a sunny day', opts: ['Today is a rainy day', 'Today is a sunny day', 'Today is a windy day', 'Yesterday was sunny'], ans: 1, answerText: 'Today is a sunny day', reasonRight: 'Cuaca yang terdengar adalah "sunny" (cerah).', reasonWrong: 'Kata sifat cuaca berbeda dari audio.' },
+      { audio: 'I love learning English', opts: ['I like reading English', 'I love speaking English', 'I love learning English', 'I love teaching English'], ans: 2, answerText: 'I love learning English', reasonRight: 'Audio menyebutkan "love learning English".', reasonWrong: 'Perhatikan kata kerja -ing yang diucapkan.' },
+      { audio: 'Please sit down here', opts: ['Please stand up here', 'Please sit down there', 'Please sit down here', 'Please wait right here'], ans: 2, answerText: 'Please sit down here', reasonRight: 'Instruksinya adalah duduk di sini ("sit down here").', reasonWrong: 'Periksa arah dan kata keterangan tempat.' },
+      { audio: 'My mother cooks dinner', opts: ['My father cooks dinner', 'My mother cooks lunch', 'My mother cooks dinner', 'My sister cooks dinner'], ans: 2, answerText: 'My mother cooks dinner', reasonRight: 'Audio menyebutkan "mother" dan "dinner".', reasonWrong: 'Subjek atau waktu makan tidak cocok.' },
+      { audio: 'The bird is flying high', opts: ['The plane is flying high', 'The bird is singing now', 'The bird is flying high', 'The kite is flying high'], ans: 2, answerText: 'The bird is flying high', reasonRight: 'Subjek pada audio adalah "bird" yang terbang tinggi.', reasonWrong: 'Perhatikan subjek di awal kalimat.' },
+      { audio: 'I need a new pencil', opts: ['I need a blue pencil', 'I need a new pen', 'I need a new pencil', 'I have a new pencil'], ans: 2, answerText: 'I need a new pencil', reasonRight: 'Audio menyebutkan "new pencil" (pensil baru).', reasonWrong: 'Benda atau kata kerja tidak sesuai.' },
+      { audio: 'She goes to bed early', opts: ['She wakes up early', 'She goes to bed late', 'She goes to bed early', 'She goes to work early'], ans: 2, answerText: 'She goes to bed early', reasonRight: 'Kalimat pada audio adalah "goes to bed early".', reasonWrong: 'Waktu atau aktivitasnya berbeda.' },
+      { audio: 'We are good friends', opts: ['We are best friends', 'We are good friends', 'They are good friends', 'We are old friends'], ans: 1, answerText: 'We are good friends', reasonRight: 'Kata sifat yang terdengar adalah "good".', reasonWrong: 'Perhatikan kata sifat sebelum "friends".' },
+      { audio: 'Turn off the light', opts: ['Turn on the light', 'Turn off the fan', 'Turn off the light', 'Turn off the TV'], ans: 2, answerText: 'Turn off the light', reasonRight: 'Audio meminta mematikan lampu ("Turn off the light").', reasonWrong: 'Periksa kata depan on/off dan objek.' },
+      { audio: 'He bought a red car', opts: ['He bought a big car', 'He bought a red bag', 'He bought a red car', 'He saw a red car'], ans: 2, answerText: 'He bought a red car', reasonRight: 'Audio menyebutkan mobil merah ("red car").', reasonWrong: 'Warna atau kata bendanya tidak cocok.' },
+      { audio: 'Drink a glass of milk', opts: ['Drink a cup of tea', 'Drink a glass of water', 'Drink a glass of milk', 'Buy a glass of milk'], ans: 2, answerText: 'Drink a glass of milk', reasonRight: 'Minuman yang disebut adalah "milk" (susu).', reasonWrong: 'Perhatikan kata benda di akhir kalimat.' },
+      { audio: 'Let us go home now', opts: ['Let us go out now', 'Let us go home now', 'Let us go home later', 'Let us stay home now'], ans: 1, answerText: 'Let us go home now', reasonRight: 'Ajakan yang terdengar adalah pulang sekarang.', reasonWrong: 'Periksa kata kerja dan keterangan waktu.' },
+      { audio: 'She wears a yellow hat', opts: ['She wears a yellow bag', 'She wears a green hat', 'She wears a yellow hat', 'She has a yellow hat'], ans: 2, answerText: 'She wears a yellow hat', reasonRight: 'Audio menyebutkan topi kuning ("yellow hat").', reasonWrong: 'Warna atau benda berbeda dengan audio.' },
+      { audio: 'I wash my hands', opts: ['I wash my face', 'I wash my hands', 'I dry my hands', 'I clap my hands'], ans: 1, answerText: 'I wash my hands', reasonRight: 'Aktivitas pada audio adalah mencuci tangan.', reasonWrong: 'Perhatikan kata kerja dan anggota tubuh.' },
+      { audio: 'They eat fried rice', opts: ['They cook fried rice', 'They eat white rice', 'They eat fried rice', 'They like fried rice'], ans: 2, answerText: 'They eat fried rice', reasonRight: 'Makanan yang disebut adalah "fried rice" (nasi goreng).', reasonWrong: 'Periksa kata sifat sebelum "rice".' },
+      { audio: 'Speak slowly please', opts: ['Speak loudly please', 'Walk slowly please', 'Speak slowly please', 'Read slowly please'], ans: 2, answerText: 'Speak slowly please', reasonRight: 'Audio meminta berbicara perlahan ("Speak slowly").', reasonWrong: 'Periksa kata kerja atau adverb.' },
+      { audio: 'The table is very clean', opts: ['The room is very clean', 'The table is very big', 'The table is very clean', 'The chair is very clean'], ans: 2, answerText: 'The table is very clean', reasonRight: 'Audio menyebutkan meja sangat bersih.', reasonWrong: 'Subjek atau kata sifat tidak cocok.' },
+      { audio: 'I will call you soon', opts: ['I will see you soon', 'I will text you soon', 'I will call you soon', 'I will call you later'], ans: 2, answerText: 'I will call you soon', reasonRight: 'Audio menyebutkan "call you soon".', reasonWrong: 'Perhatikan kata kerja dan waktu.' },
+      { audio: 'Put the bag on the chair', opts: ['Put the book on the chair', 'Put the bag under the chair', 'Put the bag on the chair', 'Put the bag on the desk'], ans: 2, answerText: 'Put the bag on the chair', reasonRight: 'Audio menyebutkan tas di atas kursi.', reasonWrong: 'Periksa posisi dan benda.' },
+      { audio: 'We listen to the radio', opts: ['We listen to the music', 'We listen to the radio', 'We turn on the radio', 'They listen to the radio'], ans: 1, answerText: 'We listen to the radio', reasonRight: 'Audio menyebutkan mendengarkan radio.', reasonWrong: 'Perhatikan objek setelah "to the".' },
+      { audio: 'Happy birthday to you', opts: ['Happy holiday to you', 'Happy birthday to you', 'Happy new year to you', 'Best wishes to you'], ans: 1, answerText: 'Happy birthday to you', reasonRight: 'Ucapan pada audio adalah selamat ulang tahun.', reasonWrong: 'Frasa ucapan tidak sesuai.' },
+      { audio: 'Thank you very much', opts: ['Thank you so much', 'Thank you very much', 'Excuse me very much', 'See you very soon'], ans: 1, answerText: 'Thank you very much', reasonRight: 'Audio mengucapkan terima kasih banyak ("very much").', reasonWrong: 'Perhatikan kata penguat yang dipakai.' }
+    ];
+
+    let listenSession = [];
+    let listenIdx = 0;
+    let listenScore = 0;
+
+    function openListenGame() {
+      listenSession = shuffleArray(listenPool).slice(0, QUESTIONS_PER_SESSION);
+      listenIdx = 0;
+      listenScore = 0;
+      renderListenQuestion();
+      switchScreen('screen-game-listen', 'nav-beranda');
+    }
+
+    function renderListenQuestion() {
+      const q = listenSession[listenIdx];
+      document.getElementById('listen-score').textContent = `Skor: ${listenScore} / ${listenSession.length}`;
+      document.getElementById('listen-progress').textContent = `Soal ${listenIdx + 1} / ${listenSession.length}`;
+      document.getElementById('listen-next-btn').style.display = 'none';
+      hideFeedback('listen-feedback');
+      document.getElementById('listen-options').innerHTML = q.opts.map((opt, idx) =>
+        `<button class="quiz-option" id="lopt-${idx}" onclick="answerListen(${idx})">${opt}</button>`
+      ).join('');
+    }
+
+    function playListenAudio() {
+      speakText(listenSession[listenIdx].audio);
+    }
+
+    function answerListen(choice) {
+      const q = listenSession[listenIdx];
+      const isCorrect = choice === q.ans;
+      if (isCorrect) listenScore++;
+      document.querySelectorAll('#listen-options .quiz-option').forEach((b, i) => {
+        b.disabled = true;
+        if (i === q.ans) b.classList.add('selected-right');
+        else if (i === choice && !isCorrect) b.classList.add('selected-wrong');
+      });
+      document.getElementById('listen-score').textContent = `Skor: ${listenScore} / ${listenSession.length}`;
+      renderFeedback('listen-feedback', isCorrect, q, choice);
+      const nextBtn = document.getElementById('listen-next-btn');
+      nextBtn.style.display = 'flex';
+      nextBtn.textContent = listenIdx < listenSession.length - 1 ? 'Soal Berikutnya →' : 'Main Lagi / Acak Ulang';
+    }
+
+    function nextListenQuestion() {
+      if (listenIdx < listenSession.length - 1) {
+        listenIdx++;
+        renderListenQuestion();
+      } else {
+        openListenGame();
+      }
+    }
+
+    // GAME 4: DETEKTIF GRAMMAR (30 SOAL UNIK)
+    const detectivePool = [
+      { words: ['She', 'go', 'to', 'school', 'every', 'day'], wrongIdx: 1, answerText: 'goes', reasonRight: 'Subjek tunggal "She" pada Simple Present wajib memakai "goes".', reasonWrong: 'Kata kerja "go" belum ditambah akhiran -es untuk subjek She.' },
+      { words: ['They', 'is', 'playing', 'in', 'the', 'park'], wrongIdx: 1, answerText: 'are', reasonRight: 'Subjek jamak "They" berpasangan dengan to be "are".', reasonWrong: 'To be "is" hanya digunakan untuk subjek tunggal (he/she/it).' },
+      { words: ['I', 'ate', 'a', 'apple', 'yesterday'], wrongIdx: 2, answerText: 'an', reasonRight: 'Apple diawali bunyi vokal sehingga artikel yang tepat adalah "an".', reasonWrong: 'Artikel "a" dipakai untuk kata yang diawali bunyi konsonan.' },
+      { words: ['He', 'can', 'swims', 'very', 'fast'], wrongIdx: 2, answerText: 'swim', reasonRight: 'Setelah modal "can", kata kerja harus kembali ke bentuk dasar (V1).', reasonWrong: 'Kata kerja setelah modal tidak boleh ditambah akhiran -s.' },
+      { words: ['We', 'was', 'happy', 'last', 'night'], wrongIdx: 1, answerText: 'were', reasonRight: 'Subjek jamak "We" pada bentuk lampau memakai "were".', reasonWrong: 'To be lampau "was" hanya untuk subjek I, he, she, atau it.' },
+      { words: ['My', 'brother', 'like', 'warm', 'milk'], wrongIdx: 2, answerText: 'likes', reasonRight: 'Subjek tunggal "My brother" memakai verb + s pada Simple Present.', reasonWrong: 'Verb belum disesuaikan dengan subjek tunggal.' },
+      { words: ['She', 'are', 'my', 'best', 'friend'], wrongIdx: 1, answerText: 'is', reasonRight: 'Subjek tunggal "She" memakai to be "is".', reasonWrong: 'To be "are" khusus untuk subjek jamak.' },
+      { words: ['I', 'am', 'study', 'English', 'now'], wrongIdx: 2, answerText: 'studying', reasonRight: 'Present Continuous memakai pola am/is/are + V-ing.', reasonWrong: 'Setelah "am", kata kerja harus berbentuk -ing.' },
+      { words: ['He', 'do', 'not', 'like', 'spicy', 'food'], wrongIdx: 1, answerText: 'does', reasonRight: 'Negatif Simple Present untuk "He" memakai "does not".', reasonWrong: 'Gunakan "does" untuk subjek he/she/it.' },
+      { words: ['They', 'goed', 'to', 'Bali', 'last', 'year'], wrongIdx: 1, answerText: 'went', reasonRight: 'Go adalah irregular verb dengan bentuk lampau "went".', reasonWrong: 'Go tidak berakhiran -ed pada V2.' },
+      { words: ['I', 'have', 'eat', 'my', 'breakfast'], wrongIdx: 2, answerText: 'eaten', reasonRight: 'Present Perfect memakai pola have/has + V3.', reasonWrong: 'Bentuk V3 dari eat adalah eaten.' },
+      { words: ['There', 'is', 'many', 'books', 'here'], wrongIdx: 1, answerText: 'are', reasonRight: 'Kata benda jamak "many books" memakai "There are".', reasonWrong: 'There is hanya untuk benda tunggal.' },
+      { words: ['She', 'bought', 'a', 'orange', 'yesterday'], wrongIdx: 2, answerText: 'an', reasonRight: 'Orange diawali bunyi vokal sehingga memakai artikel "an".', reasonWrong: 'Gunakan "an" untuk bunyi vokal.' },
+      { words: ['We', 'should', 'to', 'sleep', 'early'], wrongIdx: 2, answerText: '(hapus to)', reasonRight: 'Setelah modal "should", langsung diikuti V1 tanpa "to".', reasonWrong: 'Modal tidak boleh diikuti kata "to".' },
+      { words: ['The', 'cat', 'drink', 'milk', 'every', 'morning'], wrongIdx: 2, answerText: 'drinks', reasonRight: 'Subjek tunggal "The cat" memakai verb + s.', reasonWrong: 'Tambahkan -s pada verb untuk subjek tunggal.' },
+      { words: ['I', 'will', 'went', 'home', 'soon'], wrongIdx: 2, answerText: 'go', reasonRight: 'Setelah "will" wajib memakai kata kerja dasar V1.', reasonWrong: 'Jangan memakai bentuk lampau setelah will.' },
+      { words: ['He', 'is', 'more', 'tall', 'than', 'me'], wrongIdx: 2, answerText: 'taller', reasonRight: 'Kata sifat pendek "tall" memakai akhiran -er (taller).', reasonWrong: 'Jangan memakai "more" untuk kata satu suku kata.' },
+      { words: ['You', 'was', 'late', 'this', 'morning'], wrongIdx: 1, answerText: 'were', reasonRight: 'Subjek "You" selalu berpasangan dengan "were" pada Past tense.', reasonWrong: 'was tidak digunakan untuk subjek you.' },
+      { words: ['She', 'reads', 'book', 'yesterday'], wrongIdx: 1, answerText: 'read', reasonRight: 'Keterangan "yesterday" menandakan Simple Past.', reasonWrong: 'Bentuk reads adalah Simple Present.' },
+      { words: ['I', 'have', 'much', 'friends', 'at', 'school'], wrongIdx: 2, answerText: 'many', reasonRight: 'Friends adalah benda terhitung jamak sehingga memakai "many".', reasonWrong: 'much dipakai untuk benda tak terhitung.' },
+      { words: ['We', 'meet', 'on', 'seven', 'AM'], wrongIdx: 2, answerText: 'at', reasonRight: 'Waktu jam spesifik memakai preposition "at".', reasonWrong: 'on digunakan untuk hari atau tanggal.' },
+      { words: ['She', 'must', 'finishes', 'her', 'work'], wrongIdx: 2, answerText: 'finish', reasonRight: 'Setelah modal "must", kata kerja kembali ke V1.', reasonWrong: 'Hapus akhiran -es setelah modal.' },
+      { words: ['They', 'are', 'watch', 'a', 'movie', 'now'], wrongIdx: 2, answerText: 'watching', reasonRight: 'Present Continuous memakai pola are + V-ing.', reasonWrong: 'Tambahkan -ing setelah to be.' },
+      { words: ['It', 'are', 'a', 'sunny', 'day'], wrongIdx: 1, answerText: 'is', reasonRight: 'Subjek tunggal "It" berpasangan dengan "is".', reasonWrong: 'are hanya untuk subjek jamak.' },
+      { words: ['He', 'write', 'a', 'letter', 'to', 'Ivy'], wrongIdx: 1, answerText: 'writes', reasonRight: 'Subjek tunggal "He" memakai verb + s.', reasonWrong: 'Tambahkan -s pada verb write.' },
+      { words: ['I', 'did', 'not', 'went', 'to', 'school'], wrongIdx: 3, answerText: 'go', reasonRight: 'Setelah "did not", kata kerja kembali ke bentuk dasar V1.', reasonWrong: 'Jangan memakai V2 setelah did.' },
+      { words: ['She', 'have', 'a', 'blue', 'bag'], wrongIdx: 1, answerText: 'has', reasonRight: 'Subjek tunggal "She" memakai "has".', reasonWrong: 'have digunakan untuk I/you/we/they.' },
+      { words: ['We', 'is', 'studying', 'together'], wrongIdx: 1, answerText: 'are', reasonRight: 'Subjek jamak "We" memakai to be "are".', reasonWrong: 'is khusus untuk subjek tunggal.' },
+      { words: ['The', 'apple', 'are', 'very', 'sweet'], wrongIdx: 2, answerText: 'is', reasonRight: 'Benda tunggal "The apple" memakai "is".', reasonWrong: 'Gunakan are hanya jika jamak (apples).' },
+      { words: ['He', 'play', 'football', 'every', 'Sunday'], wrongIdx: 1, answerText: 'plays', reasonRight: 'Subjek tunggal "He" memakai verb + s pada kebiasaan.', reasonWrong: 'Tambahkan -s pada kata kerja play.' }
+    ];
+
+    let detectiveSession = [];
+    let detectiveIdx = 0;
+    let detectiveScore = 0;
+
+    function openDetectiveGame() {
+      detectiveSession = shuffleArray(detectivePool).slice(0, QUESTIONS_PER_SESSION);
+      detectiveIdx = 0;
+      detectiveScore = 0;
+      renderDetectiveCase();
+      switchScreen('screen-game-detective', 'nav-beranda');
+    }
+
+    function renderDetectiveCase() {
+      const c = detectiveSession[detectiveIdx];
+      document.getElementById('detective-score').textContent = `Skor: ${detectiveScore} / ${detectiveSession.length}`;
+      document.getElementById('detective-progress').textContent = `Kasus ${detectiveIdx + 1} / ${detectiveSession.length}`;
+      document.getElementById('detective-next-btn').style.display = 'none';
+      hideFeedback('detective-feedback');
+      document.getElementById('detective-sentence').innerHTML = c.words.map((w, i) =>
+        `<span class="word-chip" id="dw-${i}" onclick="answerDetective(${i})">${w}</span>`
+      ).join('');
+    }
+
+    function answerDetective(choice) {
+      const c = detectiveSession[detectiveIdx];
+      const isCorrect = choice === c.wrongIdx;
+      if (isCorrect) detectiveScore++;
+      c.words.forEach((_, i) => {
+        const el = document.getElementById(`dw-${i}`);
+        el.onclick = null;
+        if (i === c.wrongIdx) el.style.background = '#D4F0DC';
+        else if (i === choice && !isCorrect) el.style.background = '#FADBD8';
+      });
+      document.getElementById('detective-score').textContent = `Skor: ${detectiveScore} / ${detectiveSession.length}`;
+      renderFeedback('detective-feedback', isCorrect, c, c.words[choice]);
+      const nextBtn = document.getElementById('detective-next-btn');
+      nextBtn.style.display = 'flex';
+      nextBtn.textContent = detectiveIdx < detectiveSession.length - 1 ? 'Kasus Berikutnya →' : 'Main Lagi / Acak Ulang';
+    }
+
+    function nextDetectiveCase() {
+      if (detectiveIdx < detectiveSession.length - 1) {
+        detectiveIdx++;
+        renderDetectiveCase();
+      } else {
+        openDetectiveGame();
+      }
+    }
+
+    /* =====================================================================
+       9. INISIALISASI SAAT HALAMAN DIMUAT
+       ===================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadTodos();
+      renderTodos();
+      renderSubmateriList('submateri-pos-list', materiGroups.pos, 'screen-submateri');
+      renderSubmateriList('submateri-structure-list', materiGroups.structure, 'screen-submateri-structure');
+      renderSubmateriList('submateri-clause-list', materiGroups.clause, 'screen-submateri-clause');
+      renderSubmateriList('submateri-tenses-list', materiGroups.tenses, 'screen-submateri-tenses');
+      renderVocabHome();
+      changeStory();
+    });
+  </script>
+</body>
+</html>
