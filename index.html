@@ -3200,6 +3200,8 @@
     let waveRafId = null;
     let reviewWordsData = [];
     let currentDetailWord = '';
+    let isAndroidDevice = /Android/i.test(navigator.userAgent || '');
+    let srRestartTimer = null;
 
     function showReadingSubView(viewId) {
       document.querySelectorAll('#screen-reading .reading-subscreen').forEach(v => v.classList.remove('active'));
@@ -3214,129 +3216,117 @@
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
       try {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
         const source = audioCtx.createMediaStreamSource(stream);
         analyser = audioCtx.createAnalyser();
         analyser.fftSize = 256;
         source.connect(analyser);
+
         const bufferLength = analyser.frequencyBinCount;
         const dataArray = new Uint8Array(bufferLength);
 
-        function draw() {
+        const draw = () => {
+          if (!isRecording || !analyser) return;
           waveRafId = requestAnimationFrame(draw);
-          canvas.width = canvas.offsetWidth || 340;
-          canvas.height = canvas.offsetHeight || 64;
           analyser.getByteTimeDomainData(dataArray);
-          ctx.fillStyle = '#FFF0F5';
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          const width = canvas.width = canvas.offsetWidth || 300;
+          const height = canvas.height = canvas.offsetHeight || 64;
+          ctx.clearRect(0, 0, width, height);
           ctx.lineWidth = 2.5;
-          ctx.strokeStyle = '#E25B88';
+          ctx.strokeStyle = '#FF6594';
           ctx.beginPath();
-          const sliceWidth = canvas.width / bufferLength;
+
+          const sliceWidth = width / bufferLength;
           let x = 0;
           for (let i = 0; i < bufferLength; i++) {
             const v = dataArray[i] / 128.0;
-            const y = (v * canvas.height) / 2;
+            const y = (v * height) / 2;
             if (i === 0) ctx.moveTo(x, y);
             else ctx.lineTo(x, y);
             x += sliceWidth;
           }
-          ctx.lineTo(canvas.width, canvas.height / 2);
+          ctx.lineTo(width, height / 2);
           ctx.stroke();
-        }
+        };
         draw();
       } catch (e) {}
     }
 
     function stopWaveformVisualizer() {
-      if (waveRafId) { cancelAnimationFrame(waveRafId); waveRafId = null; }
-      if (audioCtx) { try { audioCtx.close(); } catch (e) {} audioCtx = null; }
+      if (waveRafId) {
+        cancelAnimationFrame(waveRafId);
+        waveRafId = null;
+      }
       analyser = null;
     }
 
-    function openReadingReviewScreen() {
-      const revBadge = document.getElementById('reading-accuracy-badge');
-      const revSummary = document.getElementById('reading-review-summary');
-      const screenBadge = document.getElementById('review-screen-badge');
-      const screenSummary = document.getElementById('review-screen-summary');
-      const listEl = document.getElementById('missed-words-container');
-
-      if (screenBadge && revBadge) screenBadge.textContent = revBadge.textContent.replace('Akurasi: ', '');
-      if (screenSummary && revSummary) screenSummary.textContent = revSummary.textContent;
-
-      if (!listEl) return;
-      if (reviewWordsData.length === 0) {
-        listEl.innerHTML = `<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:12px;">Belum ada data rekaman untuk ditinjau.</div>`;
-      } else {
-        listEl.innerHTML = reviewWordsData.map((item, i) => {
-          const isClickable = item.statusClass === 'word-yellow' || item.statusClass === 'word-red';
-          const clickAttr = isClickable ? `onclick="openWordDetailScreen(${i})" style="cursor:pointer;margin:3px;"` : `style="margin:3px;"`;
-          return `<span class="story-word ${item.statusClass}" ${clickAttr}>${item.word}</span>`;
-        }).join(' ');
-      }
-      showReadingSubView('reading-view-review');
-    }
-
-    function openWordDetailScreen(index) {
-      const item = reviewWordsData[index];
-      if (!item || (item.statusClass !== 'word-yellow' && item.statusClass !== 'word-red')) return;
-      currentDetailWord = item.word;
-      const statusEl = document.getElementById('detail-word-status');
-      const textEl = document.getElementById('detail-word-text');
-      const noteEl = document.getElementById('detail-word-note');
-
-      if (statusEl) statusEl.textContent = item.statusLabel;
-      if (textEl) textEl.textContent = item.word;
-      if (noteEl) noteEl.textContent = `Kata "${item.word}" belum terdeteksi dengan jelas saat kamu membaca. Dengarkan pengucapannya lalu coba ulangi.`;
-      showReadingSubView('reading-view-detail');
-    }
-
-    function speakDetailWord() {
-      if (currentDetailWord) speakText(currentDetailWord);
-    }
-
     async function toggleMicRecording() {
-      const btn = document.getElementById('mic-btn');
-      const status = document.getElementById('mic-status');
-      const detText = document.getElementById('reading-detection-text');
-      const revBadge = document.getElementById('reading-accuracy-badge');
-      const revSummary = document.getElementById('reading-review-summary');
-      const openRevBtn = document.getElementById('open-review-list-btn');
-      const waveContainer = document.getElementById('inline-wave-container');
-
       if (isRecording) {
         stopMicRecording();
         return;
       }
+      const btn = document.getElementById('mic-btn');
+      const status = document.getElementById('mic-status');
+      const waveContainer = document.getElementById('inline-wave-container');
+      const detText = document.getElementById('reading-detection-text');
+      const revBadge = document.getElementById('reading-accuracy-badge');
+      const revSummary = document.getElementById('reading-review-summary');
+      const openRevBtn = document.getElementById('open-review-list-btn');
 
-      reviewWordsData = [];
       accumulatedTranscript = '';
       committedWords = [];
+      reviewWordsData = [];
       if (openRevBtn) openRevBtn.style.display = 'none';
-      currentStoryWords.forEach((_, i) => {
-        const el = document.getElementById(`sw-${i}`);
+      if (detText) detText.textContent = 'Mendengarkan...';
+      if (revBadge) revBadge.textContent = 'Akurasi: -';
+      if (revSummary) revSummary.textContent = 'Silakan baca cerita di atas dengan jelas.';
+      currentStoryWords.forEach((_, idx) => {
+        const el = document.getElementById(`sw-${idx}`);
         if (el) el.classList.remove('word-green', 'word-yellow', 'word-red');
       });
 
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        if (status) status.textContent = 'Mikrofon tidak didukung oleh browser ini. Silakan gunakan browser yang mendukung izin mikrofon.';
-        return;
-      }
-
       try {
-        mediaStream = await navigator.mediaDevices.getUserMedia({
-          audio: {
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true
-          }
-        });
+        // Pastikan AudioContext di-resume dari gestur klik (wajib untuk Chrome Android)
+        if (audioCtx && audioCtx.state === 'suspended') {
+          try { await audioCtx.resume(); } catch (e) {}
+        }
+
+        // Hentikan TTS jika masih berjalan agar tidak bentrok dengan mikrofon di Android
+        if ('speechSynthesis' in window && isStoryPlaying) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+          isStoryPlaying = false;
+          const playBtn = document.getElementById('tts-play-btn');
+          if (playBtn) playBtn.textContent = '▶ Putar Suara (TTS)';
+        }
+
+        // Di Android Chrome, meminta getUserMedia bersamaan dengan SpeechRecognition
+        // sering menyebabkan konflik mikrofon ("audio-capture"). Gunakan fallback aman.
+        try {
+          mediaStream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              echoCancellation: true,
+              noiseSuppression: true,
+              autoGainControl: true
+            }
+          });
+        } catch (micErr) {
+          if (!isAndroidDevice) throw micErr;
+          mediaStream = null;
+        }
+
         isRecording = true;
         if (btn) btn.textContent = '⏹ Stop Rekam';
         if (status) status.textContent = 'Merekam suara... silakan baca cerita di atas.';
-        if (waveContainer) waveContainer.style.display = 'block';
+        if (waveContainer) waveContainer.style.display = mediaStream ? 'block' : 'none';
 
-        startWaveformVisualizer(mediaStream);
+        if (mediaStream) {
+          startWaveformVisualizer(mediaStream);
+        }
 
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (SR) {
@@ -3456,9 +3446,21 @@
 
           recognition = new SR();
           recognition.lang = 'en-US';
-          recognition.continuous = true;
+          // Android Chrome lebih stabil dengan continuous=false + auto-restart terkendali
+          recognition.continuous = !isAndroidDevice;
           recognition.interimResults = true;
           recognition.maxAlternatives = 1;
+          recognition.onerror = (err) => {
+            if (!status) return;
+            if (err && err.error === 'not-allowed') {
+              status.textContent = 'Izin mikrofon ditolak. Aktifkan izin mikrofon di pengaturan browser Android.';
+              stopMicRecording();
+            } else if (err && err.error === 'audio-capture') {
+              status.textContent = 'Mikrofon sedang dipakai aplikasi lain atau tidak terdeteksi.';
+            } else if (err && err.error === 'no-speech' && isRecording) {
+              status.textContent = 'Belum terdengar suara... silakan baca lebih dekat ke mikrofon.';
+            }
+          };
           recognition.onresult = (event) => {
             let finalText = '';
             let interimText = '';
@@ -3499,7 +3501,12 @@
               if (detText && detText.textContent && detText.textContent !== 'Hasil deteksi ucapan akan muncul di sini setelah Anda mulai membaca.') {
                 accumulatedTranscript = detText.textContent.trim() + ' ';
               }
-              try { recognition.start(); } catch (e) {}
+              if (srRestartTimer) clearTimeout(srRestartTimer);
+              srRestartTimer = setTimeout(() => {
+                if (isRecording && recognition) {
+                  try { recognition.start(); } catch (e) {}
+                }
+              }, isAndroidDevice ? 300 : 120);
             }
           };
           recognition.start();
@@ -3513,6 +3520,7 @@
 
     function stopMicRecording() {
       isRecording = false;
+      if (srRestartTimer) { clearTimeout(srRestartTimer); srRestartTimer = null; }
       const btn = document.getElementById('mic-btn');
       const status = document.getElementById('mic-status');
       const waveContainer = document.getElementById('inline-wave-container');
@@ -3577,12 +3585,37 @@
         box.className = 'game-feedback-box feedback-right';
         box.textContent = `Benar! ${reasonRight}`;
       } else {
-        const isQuiz = elId === 'quiz-feedback';
-        const correctPart = answerText ? (isQuiz ? `Jawaban yang benar: ${answerText}.` : `Bentuk yang benar: ${answerText}.`) : '';
-        const coreReason = wrongDetail || reasonRight;
-        const prefix = isQuiz ? 'Kurang tepat,' : 'Kurang tepat.';
-        box.className = 'game-feedback-box feedback-wrong';
-        box.textContent = `${prefix} ${correctPart} ${coreReason}`.trim();
+        if (elId === 'quiz-feedback') {
+          const clickedOpt = (q.opts && userChoice !== null) ? q.opts[userChoice] : '';
+          box.className = 'game-feedback-box feedback-wrong';
+          box.textContent = `Kurang tepat! Kamu memilih "${clickedOpt}". ${wrongDetail} Jawaban yang benar: "${answerText}". ${reasonRight}`.trim();
+        } else if (elId === 'build-feedback') {
+          const userText = userChoice || '';
+          box.className = 'game-feedback-box feedback-wrong';
+          box.textContent = `Kurang tepat! Susunan kamu: "${userText}". ${wrongDetail} Susunan yang benar: "${answerText}". ${reasonRight}`.trim();
+        } else if (elId === 'detective-feedback') {
+          const clickedWord = userChoice !== null ? userChoice : '';
+          box.className = 'game-feedback-box feedback-wrong';
+          box.textContent = `Kurang tepat! Kamu mengklik "${clickedWord}", padahal kata tersebut sudah tepat. Kata yang salah adalah "${q.wrongWord}" (seharusnya "${q.fix}"). ${reasonRight}`.trim();
+        } else {
+          const correctPart = answerText ? `Bentuk yang benar: ${answerText}.` : '';
+          const coreReason = wrongDetail || reasonRight;
+          box.className = 'game-feedback-box feedback-wrong';
+          box.textContent = `Kurang tepat. ${correctPart} ${coreReason}`.trim();
+        }
+
+        if ((elId === 'quiz-feedback' || elId === 'build-feedback' || elId === 'detective-feedback') && q.topicKey && materiData[q.topicKey]) {
+          const backScreen = elId === 'quiz-feedback'
+            ? 'screen-game-quiz'
+            : (elId === 'build-feedback' ? 'screen-game-build' : 'screen-game-detective');
+          const topicTitle = materiData[q.topicKey].title;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'feedback-study-btn';
+          btn.textContent = `Pelajari lagi tentang ${topicTitle}`;
+          btn.onclick = () => openMateriDetail(q.topicKey, backScreen, 'nav-beranda');
+          box.appendChild(btn);
+        }
       }
       box.style.display = 'block';
     }
@@ -3611,56 +3644,56 @@
 
     // GAME 1: TEBAK-TEBAKAN (45 SOAL UNIK - PENJELASAN DIPERJELAS & AKURAT)
     const quizPool = [
-      { q: 'Manakah yang termasuk Noun (kata benda)?', opts: ['Run', 'Happy', 'Book', 'Quickly'], ans: 2, answerText: 'Book', reasonRight: 'Book adalah kata benda (noun) karena menamai objek fisik.', reasonWrong: { 0: '"Run" adalah verb (kata kerja) yang menyatakan aksi.', 1: '"Happy" adalah adjective (kata sifat) yang menerangkan keadaan.', 3: '"Quickly" adalah adverb (kata keterangan cara).' } },
-      { q: 'She ___ a student.', opts: ['am', 'is', 'are', 'were'], ans: 1, answerText: 'is', reasonRight: 'Subjek tunggal "She" pada Simple Present memakai to be "is".', reasonWrong: { 0: '"am" hanya berpasangan dengan subjek "I".', 2: '"are" dipakai untuk subjek jamak atau "you", bukan "She".', 3: '"were" dipakai untuk subjek jamak pada waktu lampau (Past).' } },
-      { q: 'Bentuk V2 dari kata "go" adalah...', opts: ['goed', 'gone', 'went', 'going'], ans: 2, answerText: 'went', reasonRight: '"go" adalah irregular verb dengan urutan go – went – gone.', reasonWrong: { 0: '"goed" tidak baku karena "go" termasuk irregular verb.', 1: '"gone" adalah V3 (past participle), bukan V2.', 3: '"going" adalah V-ing (present participle).' } },
-      { q: 'I saw ___ apple on the table.', opts: ['a', 'an', 'the', 'many'], ans: 1, answerText: 'an', reasonRight: '"apple" diawali bunyi vokal /æ/ sehingga memakai artikel "an".', reasonWrong: { 0: '"a" dipakai sebelum bunyi konsonan, bukan vokal.', 2: '"the" dipakai untuk benda yang sudah spesifik/diketahui sebelumnya.', 3: '"many" dipakai untuk kata benda jamak, sedangkan "apple" tunggal.' } },
-      { q: 'You ___ rest if you are tired.', opts: ['should', 'can', 'is', 'are'], ans: 0, answerText: 'should', reasonRight: 'Modal "should" menyatakan saran dan diikuti V1 "rest".', reasonWrong: { 1: '"can" menyatakan kemampuan atau izin, bukan saran.', 2: '"is" adalah to be tunggal, tidak tepat diikuti V1 "rest" secara langsung.', 3: '"are" adalah to be, tidak tepat diikuti V1 "rest" secara langsung.' } },
-      { q: 'They ___ football yesterday.', opts: ['play', 'plays', 'played', 'playing'], ans: 2, answerText: 'played', reasonRight: 'Keterangan "yesterday" menandakan Simple Past sehingga memakai V2 "played".', reasonWrong: { 0: '"play" adalah V1 untuk waktu sekarang/kebiasaan, bukan "yesterday".', 1: '"plays" adalah bentuk tunggal Simple Present.', 3: '"playing" membutuhkan to be di depannya.' } },
-      { q: 'Manakah yang termasuk Adjective (kata sifat)?', opts: ['Table', 'Smart', 'Slowly', 'Eat'], ans: 1, answerText: 'Smart', reasonRight: '"Smart" adalah adjective karena menerangkan sifat/kecerdasan.', reasonWrong: { 0: '"Table" adalah noun (kata benda).', 2: '"Slowly" adalah adverb (kata keterangan cara).', 3: '"Eat" adalah verb (kata kerja).' } },
-      { q: 'We ___ happy right now.', opts: ['am', 'is', 'are', 'was'], ans: 2, answerText: 'are', reasonRight: 'Subjek jamak "We" pada Present memakai to be "are".', reasonWrong: { 0: '"am" hanya untuk subjek "I".', 1: '"is" hanya untuk subjek tunggal (he/she/it).', 3: '"was" untuk subjek tunggal lampau, sedangkan "right now" sekarang.' } },
-      { q: 'Bentuk V3 dari kata "eat" adalah...', opts: ['ate', 'eaten', 'eating', 'eats'], ans: 1, answerText: 'eaten', reasonRight: 'Perubahan irregular verb "eat" adalah eat – ate – eaten.', reasonWrong: { 0: '"ate" adalah V2 (simple past), bukan V3.', 2: '"eating" adalah V-ing, bukan V3.', 3: '"eats" adalah V1 + s untuk Simple Present.' } },
-      { q: 'He ___ to school by bus every morning.', opts: ['go', 'goes', 'went', 'going'], ans: 1, answerText: 'goes', reasonRight: 'Subjek tunggal "He" pada Simple Present memakai akhiran -es ("goes").', reasonWrong: { 0: '"go" dipakai untuk I/you/we/they, bukan subjek tunggal "He".', 2: '"went" adalah V2 lampau, sedangkan "every morning" rutinitas.', 3: '"going" membutuhkan to be di depannya.' } },
-      { q: 'The cat is sleeping ___ the bed.', opts: ['in', 'on', 'under', 'at'], ans: 2, answerText: 'under', reasonRight: 'Preposition "under" menyatakan posisi di bawah tempat tidur.', reasonWrong: { 0: '"in" berarti di dalam ruang/wadah.', 1: '"on" berarti menempel di atas permukaan.', 3: '"at" untuk titik lokasi atau jam spesifik.' } },
-      { q: 'I like tea ___ coffee.', opts: ['but', 'or', 'and', 'so'], ans: 2, answerText: 'and', reasonRight: 'Conjunction "and" menggabungkan dua hal setara yang sama-sama disukai.', reasonWrong: { 0: '"but" untuk pertentangan/kontras.', 1: '"or" untuk pilihan salah satu.', 3: '"so" untuk akibat/hasil.' } },
-      { q: 'She ___ her homework last night.', opts: ['finish', 'finishes', 'finished', 'finishing'], ans: 2, answerText: 'finished', reasonRight: 'Waktu lampau "last night" mewajibkan V2 "finished".', reasonWrong: { 0: '"finish" adalah V1, tidak sesuai dengan "last night".', 1: '"finishes" adalah Simple Present, bukan lampau.', 3: '"finishing" membutuhkan to be di depannya.' } },
-      { q: 'Manakah yang termasuk Adverb (kata keterangan)?', opts: ['Quickly', 'Quick', 'Cat', 'Jump'], ans: 0, answerText: 'Quickly', reasonRight: '"Quickly" adalah adverb cara yang menerangkan bagaimana aksi dilakukan.', reasonWrong: { 1: '"Quick" adalah adjective (kata sifat).', 2: '"Cat" adalah noun (kata benda).', 3: '"Jump" adalah verb (kata kerja).' } },
-      { q: 'There are ___ books on the desk.', opts: ['much', 'a little', 'many', 'an'], ans: 2, answerText: 'many', reasonRight: '"books" adalah countable noun jamak sehingga memakai "many".', reasonWrong: { 0: '"much" untuk uncountable noun.', 1: '"a little" untuk uncountable noun.', 3: '"an" untuk satu benda tunggal berbunyi vokal.' } },
-      { q: 'I ___ studying English now.', opts: ['am', 'is', 'are', 'be'], ans: 0, answerText: 'am', reasonRight: 'Present Continuous dengan subjek "I" memakai "am + V-ing".', reasonWrong: { 1: '"is" untuk he/she/it.', 2: '"are" untuk you/we/they.', 3: '"be" tidak bisa langsung menjadi to be Present Continuous untuk "I".' } },
-      { q: 'Bentuk V2 dari kata "write" adalah...', opts: ['writed', 'written', 'wrote', 'writing'], ans: 2, answerText: 'wrote', reasonRight: 'Perubahan irregular verb "write" adalah write – wrote – written.', reasonWrong: { 0: '"writed" tidak baku karena irregular verb.', 1: '"written" adalah V3 (past participle).', 3: '"writing" adalah V-ing.' } },
-      { q: 'She bought ___ umbrella because it rained.', opts: ['a', 'an', 'many', 'few'], ans: 1, answerText: 'an', reasonRight: '"umbrella" diawali bunyi vokal /ʌ/ sehingga memakai "an".', reasonWrong: { 0: '"a" dipakai sebelum bunyi konsonan.', 2: '"many" untuk benda jamak.', 3: '"few" untuk benda jamak.' } },
-      { q: '___ you like music?', opts: ['Does', 'Do', 'Is', 'Are'], ans: 1, answerText: 'Do', reasonRight: 'Kalimat tanya Simple Present untuk subjek "you" memakai "Do + S + V1".', reasonWrong: { 0: '"Does" hanya untuk he/she/it.', 2: '"Is" tidak cocok untuk subjek "you" dan verb "like".', 3: '"Are" tidak diikuti V1 aktif "like".' } },
-      { q: 'He is ___ than his brother.', opts: ['tall', 'taller', 'tallest', 'more tall'], ans: 1, answerText: 'taller', reasonRight: 'Comparative adjective untuk kata pendek "tall" memakai -er + than.', reasonWrong: { 0: '"tall" belum berbentuk perbandingan.', 2: '"tallest" adalah superlative (paling).', 3: '"more tall" tidak baku untuk adjective 1 suku kata.' } },
-      { q: 'They ___ visit Bali next week.', opts: ['will', 'did', 'was', 'has'], ans: 0, answerText: 'will', reasonRight: 'Keterangan "next week" memakai Simple Future (will + V1).', reasonWrong: { 1: '"did" untuk waktu lampau.', 2: '"was" untuk to be lampau tunggal.', 3: '"has" untuk Present Perfect tunggal.' } },
-      { q: 'I have ___ my breakfast.', opts: ['eat', 'ate', 'eaten', 'eating'], ans: 2, answerText: 'eaten', reasonRight: 'Present Perfect memakai pola have/has + V3 ("eaten").', reasonWrong: { 0: '"eat" adalah V1, bukan V3.', 1: '"ate" adalah V2, bukan V3.', 3: '"eating" adalah V-ing, bukan V3.' } },
-      { q: 'We stayed home ___ it was raining.', opts: ['and', 'but', 'because', 'or'], ans: 2, answerText: 'because', reasonRight: 'Conjunction "because" menunjukkan alasan/sebab.', reasonWrong: { 0: '"and" untuk penambahan.', 1: '"but" untuk pertentangan.', 3: '"or" untuk pilihan.' } },
-      { q: 'Bentuk V2 dari kata "buy" adalah...', opts: ['buyed', 'bought', 'buys', 'buying'], ans: 1, answerText: 'bought', reasonRight: '"buy" adalah irregular verb dengan urutan buy – bought – bought.', reasonWrong: { 0: '"buyed" tidak baku.', 2: '"buys" adalah V1 + s.', 3: '"buying" adalah V-ing.' } },
-      { q: 'The book was ___ by Ivy.', opts: ['read', 'reads', 'reading', 'to read'], ans: 0, answerText: 'read', reasonRight: 'Passive Voice memakai be + V3; V3 dari "read" adalah "read" (dibaca /red/).', reasonWrong: { 1: '"reads" adalah bentuk aktif Simple Present.', 2: '"reading" adalah V-ing aktif.', 3: '"to read" bukan V3 untuk passive voice.' } },
-      { q: '___ is your favorite color?', opts: ['Who', 'Where', 'What', 'When'], ans: 2, answerText: 'What', reasonRight: '"What" menanyakan benda, jenis, atau pilihan.', reasonWrong: { 0: '"Who" menanyakan orang.', 1: '"Where" menanyakan tempat.', 3: '"When" menanyakan waktu.' } },
-      { q: 'She can ___ very well.', opts: ['sing', 'sings', 'sang', 'singing'], ans: 0, answerText: 'sing', reasonRight: 'Setelah modal "can" wajib memakai V1 murni "sing".', reasonWrong: { 1: '"sings" tidak boleh dipakai setelah modal.', 2: '"sang" adalah V2 lampau.', 3: '"singing" adalah V-ing.' } },
-      { q: 'My father ___ in a hospital.', opts: ['work', 'works', 'working', 'worked to'], ans: 1, answerText: 'works', reasonRight: 'Subjek tunggal "My father" pada Simple Present memakai "works".', reasonWrong: { 0: '"work" kurang -s untuk subjek tunggal.', 2: '"working" membutuhkan to be.', 3: '"worked to" salah secara tata bahasa.' } },
-      { q: 'We met ___ 7 AM this morning.', opts: ['in', 'on', 'at', 'under'], ans: 2, answerText: 'at', reasonRight: 'Preposition "at" digunakan untuk jam/waktu spesifik.', reasonWrong: { 0: '"in" untuk bulan/tahun/periode panjang.', 1: '"on" untuk hari/tanggal.', 3: '"under" untuk posisi tempat.' } },
-      { q: 'If it rains, I ___ stay home.', opts: ['will', 'did', 'am', 'was'], ans: 0, answerText: 'will', reasonRight: 'First Conditional memakai pola If + Present, S + will + V1.', reasonWrong: { 1: '"did" untuk waktu lampau.', 2: '"am" tidak diikuti V1 aktif "stay".', 3: '"was" tidak diikuti V1 aktif "stay".' } },
-      { q: 'Bentuk V2 dari kata "speak" adalah...', opts: ['speaked', 'spoke', 'spoken', 'speaking'], ans: 1, answerText: 'spoke', reasonRight: '"speak" adalah irregular verb dengan urutan speak – spoke – spoken.', reasonWrong: { 0: '"speaked" tidak baku.', 2: '"spoken" adalah V3.', 3: '"speaking" adalah V-ing.' } },
-      { q: 'There is ___ water in the bottle.', opts: ['many', 'a few', 'a little', 'several'], ans: 2, answerText: 'a little', reasonRight: '"water" adalah uncountable noun sehingga memakai "a little".', reasonWrong: { 0: '"many" untuk countable jamak.', 1: '"a few" untuk countable jamak.', 3: '"several" untuk countable jamak.' } },
-      { q: 'Manakah yang termasuk Pronoun (kata ganti)?', opts: ['Beautiful', 'They', 'Walk', 'Garden'], ans: 1, answerText: 'They', reasonRight: '"They" adalah pronoun (kata ganti subjek jamak).', reasonWrong: { 0: '"Beautiful" adalah adjective.', 2: '"Walk" adalah verb.', 3: '"Garden" adalah noun.' } },
-      { q: 'She ___ watching TV when I called.', opts: ['is', 'are', 'was', 'were'], ans: 2, answerText: 'was', reasonRight: 'Past Continuous dengan subjek tunggal "She" memakai "was + V-ing".', reasonWrong: { 0: '"is" untuk Present, bukan konteks lampau "called".', 1: '"are" untuk Present jamak.', 3: '"were" untuk subjek jamak.' } },
-      { q: '___ do you live?', opts: ['What', 'Who', 'Where', 'Why'], ans: 2, answerText: 'Where', reasonRight: '"Where" digunakan untuk menanyakan lokasi/tempat.', reasonWrong: { 0: '"What" menanyakan benda/hal.', 1: '"Who" menanyakan orang.', 3: '"Why" menanyakan alasan.' } },
-      { q: 'Bentuk V3 dari kata "see" adalah...', opts: ['saw', 'seen', 'seeing', 'sees'], ans: 1, answerText: 'seen', reasonRight: 'Perubahan irregular verb "see" adalah see – saw – seen.', reasonWrong: { 0: '"saw" adalah V2.', 2: '"seeing" adalah V-ing.', 3: '"sees" adalah V1 + s.' } },
-      { q: 'I was tired, ___ I went to bed early.', opts: ['because', 'but', 'so', 'or'], ans: 2, answerText: 'so', reasonRight: 'Conjunction "so" menyatakan akibat/hasil dari rasa lelah.', reasonWrong: { 0: '"because" menyatakan sebab.', 1: '"but" menyatakan pertentangan.', 3: '"or" menyatakan pilihan.' } },
-      { q: 'Mount Everest is the ___ mountain in the world.', opts: ['high', 'higher', 'highest', 'more high'], ans: 2, answerText: 'highest', reasonRight: 'Superlative untuk adjective pendek "high" memakai the + -est.', reasonWrong: { 0: '"high" bentuk dasar.', 1: '"higher" untuk membandingkan dua hal.', 3: '"more high" tidak baku.' } },
-      { q: 'They ___ not here yesterday.', opts: ['was', 'were', 'are', 'is'], ans: 1, answerText: 'were', reasonRight: 'Subjek jamak "They" pada Simple Past memakai "were".', reasonWrong: { 0: '"was" untuk subjek tunggal.', 2: '"are" untuk Present, bukan "yesterday".', 3: '"is" untuk Present tunggal.' } },
-      { q: '___ she speak English?', opts: ['Do', 'Does', 'Is', 'Are'], ans: 1, answerText: 'Does', reasonRight: 'Pertanyaan Simple Present untuk subjek tunggal "she" memakai "Does".', reasonWrong: { 0: '"Do" untuk I/you/we/they.', 2: '"Is" tidak diikuti V1 aktif "speak".', 3: '"Are" tidak cocok untuk "she".' } },
-      { q: 'He speaks very ___.', opts: ['polite', 'politely', 'politeness', 'politer'], ans: 1, answerText: 'politely', reasonRight: 'Adverb "politely" menerangkan cara pada verb "speaks".', reasonWrong: { 0: '"polite" adalah adjective.', 2: '"politeness" adalah noun.', 3: '"politer" adalah comparative adjective.' } },
-      { q: 'Bentuk V2 dari kata "take" adalah...', opts: ['taked', 'took', 'taken', 'taking'], ans: 1, answerText: 'took', reasonRight: '"take" adalah irregular verb dengan urutan take – took – taken.', reasonWrong: { 0: '"taked" tidak baku.', 2: '"taken" adalah V3.', 3: '"taking" adalah V-ing.' } },
-      { q: 'I want to buy ___ new bag.', opts: ['a', 'an', 'many', 'much'], ans: 0, answerText: 'a', reasonRight: '"new" diawali bunyi konsonan /n/ sehingga memakai "a".', reasonWrong: { 1: '"an" untuk bunyi vokal.', 2: '"many" untuk benda jamak.', 3: '"much" untuk uncountable noun.' } },
-      { q: 'We will meet ___ Monday.', opts: ['in', 'on', 'at', 'by'], ans: 1, answerText: 'on', reasonRight: 'Preposition "on" dipakai untuk nama hari dan tanggal.', reasonWrong: { 0: '"in" untuk bulan/tahun.', 2: '"at" untuk jam spesifik.', 3: '"by" berarti batas waktu paling lambat.' } },
-      { q: 'She has ___ in Jakarta since 2020.', opts: ['live', 'lives', 'lived', 'living'], ans: 2, answerText: 'lived', reasonRight: 'Present Perfect memakai has + V3 ("lived").', reasonWrong: { 0: '"live" adalah V1.', 1: '"lives" adalah Simple Present.', 3: '"living" adalah V-ing.' } },
-      { q: 'I ___ a movie with my family last Sunday.', opts: ['watch', 'watched', 'watching', 'watches'], ans: 1, answerText: 'watched', reasonRight: 'Keterangan "last Sunday" memakai Simple Past (V2 "watched").', reasonWrong: { 0: '"watch" adalah V1.', 2: '"watching" membutuhkan to be.', 3: '"watches" adalah Simple Present tunggal.' } },
-      { q: '___ you help me carry this box?', opts: ['Can', 'Are', 'Is', 'Does'], ans: 0, answerText: 'Can', reasonRight: 'Modal "Can" dipakai untuk meminta bantuan atau menyatakan kemampuan.', reasonWrong: { 1: '"Are" tidak diikuti V1 aktif "help".', 2: '"Is" tidak cocok untuk subjek "you".', 3: '"Does" tidak cocok untuk subjek "you".' } },
-      { q: 'The children ___ playing in the yard now.', opts: ['am', 'is', 'are', 'was'], ans: 2, answerText: 'are', reasonRight: 'Subjek jamak "The children" pada Present Continuous memakai "are".', reasonWrong: { 0: '"am" hanya untuk "I".', 1: '"is" untuk subjek tunggal.', 3: '"was" untuk waktu lampau tunggal.' } },
-      { q: 'This coffee is too ___ to drink.', opts: ['hot', 'hots', 'hotly', 'hottest'], ans: 0, answerText: 'hot', reasonRight: 'Setelah "to be + too", gunakan adjective dasar "hot".', reasonWrong: { 1: '"hots" bukan bentuk jamak yang baku untuk adjective.', 2: '"hotly" adalah adverb, bukan sifat suhu.', 3: '"hottest" adalah superlative.' } },
-      { q: 'Bentuk V3 dari kata "write" adalah...', opts: ['wrote', 'written', 'writes', 'writing'], ans: 1, answerText: 'written', reasonRight: 'Perubahan irregular verb "write" adalah write – wrote – written.', reasonWrong: { 0: '"wrote" adalah V2.', 2: '"writes" adalah V1 + s.', 3: '"writing" adalah V-ing.' } }
+      { topicKey: 'noun', q: 'Manakah yang termasuk Noun (kata benda)?', opts: ['Run', 'Happy', 'Book', 'Quickly'], ans: 2, answerText: 'Book', reasonRight: 'Book adalah kata benda (noun) karena menamai objek fisik.', reasonWrong: { 0: '"Run" adalah verb (kata kerja) yang menyatakan aksi.', 1: '"Happy" adalah adjective (kata sifat) yang menerangkan keadaan.', 3: '"Quickly" adalah adverb (kata keterangan cara).' } },
+      { topicKey: 'tobe', q: 'She ___ a student.', opts: ['am', 'is', 'are', 'were'], ans: 1, answerText: 'is', reasonRight: 'Subjek tunggal "She" pada Simple Present memakai to be "is".', reasonWrong: { 0: '"am" hanya berpasangan dengan subjek "I".', 2: '"are" dipakai untuk subjek jamak atau "you", bukan "She".', 3: '"were" dipakai untuk subjek jamak pada waktu lampau (Past).' } },
+      { topicKey: 'simple_past', q: 'Bentuk V2 dari kata "go" adalah...', opts: ['goed', 'gone', 'went', 'going'], ans: 2, answerText: 'went', reasonRight: '"go" adalah irregular verb dengan urutan go – went – gone.', reasonWrong: { 0: '"goed" tidak baku karena "go" termasuk irregular verb.', 1: '"gone" adalah V3 (past participle), bukan V2.', 3: '"going" adalah V-ing (present participle).' } },
+      { topicKey: 'articles', q: 'I saw ___ apple on the table.', opts: ['a', 'an', 'the', 'many'], ans: 1, answerText: 'an', reasonRight: '"apple" diawali bunyi vokal /æ/ sehingga memakai artikel "an".', reasonWrong: { 0: '"a" dipakai sebelum bunyi konsonan, bukan vokal.', 2: '"the" dipakai untuk benda yang sudah spesifik/diketahui sebelumnya.', 3: '"many" dipakai untuk kata benda jamak, sedangkan "apple" tunggal.' } },
+      { topicKey: 'modals', q: 'You ___ rest if you are tired.', opts: ['should', 'can', 'is', 'are'], ans: 0, answerText: 'should', reasonRight: 'Modal "should" menyatakan saran dan diikuti V1 "rest".', reasonWrong: { 1: '"can" menyatakan kemampuan atau izin, bukan saran.', 2: '"is" adalah to be tunggal, tidak tepat diikuti V1 "rest" secara langsung.', 3: '"are" adalah to be, tidak tepat diikuti V1 "rest" secara langsung.' } },
+      { topicKey: 'simple_past', q: 'They ___ football yesterday.', opts: ['play', 'plays', 'played', 'playing'], ans: 2, answerText: 'played', reasonRight: 'Keterangan "yesterday" menandakan Simple Past sehingga memakai V2 "played".', reasonWrong: { 0: '"play" adalah V1 untuk waktu sekarang/kebiasaan, bukan "yesterday".', 1: '"plays" adalah bentuk tunggal Simple Present.', 3: '"playing" membutuhkan to be di depannya.' } },
+      { topicKey: 'adjective', q: 'Manakah yang termasuk Adjective (kata sifat)?', opts: ['Table', 'Smart', 'Slowly', 'Eat'], ans: 1, answerText: 'Smart', reasonRight: '"Smart" adalah adjective karena menerangkan sifat/kecerdasan.', reasonWrong: { 0: '"Table" adalah noun (kata benda).', 2: '"Slowly" adalah adverb (kata keterangan cara).', 3: '"Eat" adalah verb (kata kerja).' } },
+      { topicKey: 'tobe', q: 'We ___ happy right now.', opts: ['am', 'is', 'are', 'was'], ans: 2, answerText: 'are', reasonRight: 'Subjek jamak "We" pada Present memakai to be "are".', reasonWrong: { 0: '"am" hanya untuk subjek "I".', 1: '"is" hanya untuk subjek tunggal (he/she/it).', 3: '"was" untuk subjek tunggal lampau, sedangkan "right now" sekarang.' } },
+      { topicKey: 'verb', q: 'Bentuk V3 dari kata "eat" adalah...', opts: ['ate', 'eaten', 'eating', 'eats'], ans: 1, answerText: 'eaten', reasonRight: 'Perubahan irregular verb "eat" adalah eat – ate – eaten.', reasonWrong: { 0: '"ate" adalah V2 (simple past), bukan V3.', 2: '"eating" adalah V-ing, bukan V3.', 3: '"eats" adalah V1 + s untuk Simple Present.' } },
+      { topicKey: 'simple_present', q: 'He ___ to school by bus every morning.', opts: ['go', 'goes', 'went', 'going'], ans: 1, answerText: 'goes', reasonRight: 'Subjek tunggal "He" pada Simple Present memakai akhiran -es ("goes").', reasonWrong: { 0: '"go" dipakai untuk I/you/we/they, bukan subjek tunggal "He".', 2: '"went" adalah V2 lampau, sedangkan "every morning" rutinitas.', 3: '"going" membutuhkan to be di depannya.' } },
+      { topicKey: 'preposition', q: 'The cat is sleeping ___ the bed.', opts: ['in', 'on', 'under', 'at'], ans: 2, answerText: 'under', reasonRight: 'Preposition "under" menyatakan posisi di bawah tempat tidur.', reasonWrong: { 0: '"in" berarti di dalam ruang/wadah.', 1: '"on" berarti menempel di atas permukaan.', 3: '"at" untuk titik lokasi atau jam spesifik.' } },
+      { topicKey: 'conjunction', q: 'I like tea ___ coffee.', opts: ['but', 'or', 'and', 'so'], ans: 2, answerText: 'and', reasonRight: 'Conjunction "and" menggabungkan dua hal setara yang sama-sama disukai.', reasonWrong: { 0: '"but" untuk pertentangan/kontras.', 1: '"or" untuk pilihan salah satu.', 3: '"so" untuk akibat/hasil.' } },
+      { topicKey: 'simple_past', q: 'She ___ her homework last night.', opts: ['finish', 'finishes', 'finished', 'finishing'], ans: 2, answerText: 'finished', reasonRight: 'Waktu lampau "last night" mewajibkan V2 "finished".', reasonWrong: { 0: '"finish" adalah V1, tidak sesuai dengan "last night".', 1: '"finishes" adalah Simple Present, bukan lampau.', 3: '"finishing" membutuhkan to be di depannya.' } },
+      { topicKey: 'adverb', q: 'Manakah yang termasuk Adverb (kata keterangan)?', opts: ['Quickly', 'Quick', 'Cat', 'Jump'], ans: 0, answerText: 'Quickly', reasonRight: '"Quickly" adalah adverb cara yang menerangkan bagaimana aksi dilakukan.', reasonWrong: { 1: '"Quick" adalah adjective (kata sifat).', 2: '"Cat" adalah noun (kata benda).', 3: '"Jump" adalah verb (kata kerja).' } },
+      { topicKey: 'quantifiers', q: 'There are ___ books on the desk.', opts: ['much', 'a little', 'many', 'an'], ans: 2, answerText: 'many', reasonRight: '"books" adalah countable noun jamak sehingga memakai "many".', reasonWrong: { 0: '"much" untuk uncountable noun.', 1: '"a little" untuk uncountable noun.', 3: '"an" untuk satu benda tunggal berbunyi vokal.' } },
+      { topicKey: 'present_continuous', q: 'I ___ studying English now.', opts: ['am', 'is', 'are', 'be'], ans: 0, answerText: 'am', reasonRight: 'Present Continuous dengan subjek "I" memakai "am + V-ing".', reasonWrong: { 1: '"is" untuk he/she/it.', 2: '"are" untuk you/we/they.', 3: '"be" tidak bisa langsung menjadi to be Present Continuous untuk "I".' } },
+      { topicKey: 'simple_past', q: 'Bentuk V2 dari kata "write" adalah...', opts: ['writed', 'written', 'wrote', 'writing'], ans: 2, answerText: 'wrote', reasonRight: 'Perubahan irregular verb "write" adalah write – wrote – written.', reasonWrong: { 0: '"writed" tidak baku karena irregular verb.', 1: '"written" adalah V3 (past participle).', 3: '"writing" adalah V-ing.' } },
+      { topicKey: 'articles', q: 'She bought ___ umbrella because it rained.', opts: ['a', 'an', 'many', 'few'], ans: 1, answerText: 'an', reasonRight: '"umbrella" diawali bunyi vokal /ʌ/ sehingga memakai "an".', reasonWrong: { 0: '"a" dipakai sebelum bunyi konsonan.', 2: '"many" untuk benda jamak.', 3: '"few" untuk benda jamak.' } },
+      { topicKey: 'question_words', q: '___ you like music?', opts: ['Does', 'Do', 'Is', 'Are'], ans: 1, answerText: 'Do', reasonRight: 'Kalimat tanya Simple Present untuk subjek "you" memakai "Do + S + V1".', reasonWrong: { 0: '"Does" hanya untuk he/she/it.', 2: '"Is" tidak cocok untuk subjek "you" dan verb "like".', 3: '"Are" tidak diikuti V1 aktif "like".' } },
+      { topicKey: 'degrees_of_comparison', q: 'He is ___ than his brother.', opts: ['tall', 'taller', 'tallest', 'more tall'], ans: 1, answerText: 'taller', reasonRight: 'Comparative adjective untuk kata pendek "tall" memakai -er + than.', reasonWrong: { 0: '"tall" belum berbentuk perbandingan.', 2: '"tallest" adalah superlative (paling).', 3: '"more tall" tidak baku untuk adjective 1 suku kata.' } },
+      { topicKey: 'simple_future', q: 'They ___ visit Bali next week.', opts: ['will', 'did', 'was', 'has'], ans: 0, answerText: 'will', reasonRight: 'Keterangan "next week" memakai Simple Future (will + V1).', reasonWrong: { 1: '"did" untuk waktu lampau.', 2: '"was" untuk to be lampau tunggal.', 3: '"has" untuk Present Perfect tunggal.' } },
+      { topicKey: 'present_perfect', q: 'I have ___ my breakfast.', opts: ['eat', 'ate', 'eaten', 'eating'], ans: 2, answerText: 'eaten', reasonRight: 'Present Perfect memakai pola have/has + V3 ("eaten").', reasonWrong: { 0: '"eat" adalah V1, bukan V3.', 1: '"ate" adalah V2, bukan V3.', 3: '"eating" adalah V-ing, bukan V3.' } },
+      { topicKey: 'conjunction', q: 'We stayed home ___ it was raining.', opts: ['and', 'but', 'because', 'or'], ans: 2, answerText: 'because', reasonRight: 'Conjunction "because" menunjukkan alasan/sebab.', reasonWrong: { 0: '"and" untuk penambahan.', 1: '"but" untuk pertentangan.', 3: '"or" untuk pilihan.' } },
+      { topicKey: 'simple_past', q: 'Bentuk V2 dari kata "buy" adalah...', opts: ['buyed', 'bought', 'buys', 'buying'], ans: 1, answerText: 'bought', reasonRight: '"buy" adalah irregular verb dengan urutan buy – bought – bought.', reasonWrong: { 0: '"buyed" tidak baku.', 2: '"buys" adalah V1 + s.', 3: '"buying" adalah V-ing.' } },
+      { topicKey: 'passive_voice', q: 'The book was ___ by Ivy.', opts: ['read', 'reads', 'reading', 'to read'], ans: 0, answerText: 'read', reasonRight: 'Passive Voice memakai be + V3; V3 dari "read" adalah "read" (dibaca /red/).', reasonWrong: { 1: '"reads" adalah bentuk aktif Simple Present.', 2: '"reading" adalah V-ing aktif.', 3: '"to read" bukan V3 untuk passive voice.' } },
+      { topicKey: 'question_words', q: '___ is your favorite color?', opts: ['Who', 'Where', 'What', 'When'], ans: 2, answerText: 'What', reasonRight: '"What" menanyakan benda, jenis, atau pilihan.', reasonWrong: { 0: '"Who" menanyakan orang.', 1: '"Where" menanyakan tempat.', 3: '"When" menanyakan waktu.' } },
+      { topicKey: 'modals', q: 'She can ___ very well.', opts: ['sing', 'sings', 'sang', 'singing'], ans: 0, answerText: 'sing', reasonRight: 'Setelah modal "can" wajib memakai V1 murni "sing".', reasonWrong: { 1: '"sings" tidak boleh dipakai setelah modal.', 2: '"sang" adalah V2 lampau.', 3: '"singing" adalah V-ing.' } },
+      { topicKey: 'subject_verb_agreement', q: 'My father ___ in a hospital.', opts: ['work', 'works', 'working', 'worked to'], ans: 1, answerText: 'works', reasonRight: 'Subjek tunggal "My father" pada Simple Present memakai "works".', reasonWrong: { 0: '"work" kurang -s untuk subjek tunggal.', 2: '"working" membutuhkan to be.', 3: '"worked to" salah secara tata bahasa.' } },
+      { topicKey: 'preposition', q: 'We met ___ 7 AM this morning.', opts: ['in', 'on', 'at', 'under'], ans: 2, answerText: 'at', reasonRight: 'Preposition "at" digunakan untuk jam/waktu spesifik.', reasonWrong: { 0: '"in" untuk bulan/tahun/periode panjang.', 1: '"on" untuk hari/tanggal.', 3: '"under" untuk posisi tempat.' } },
+      { topicKey: 'conditionals', q: 'If it rains, I ___ stay home.', opts: ['will', 'did', 'am', 'was'], ans: 0, answerText: 'will', reasonRight: 'First Conditional memakai pola If + Present, S + will + V1.', reasonWrong: { 1: '"did" untuk waktu lampau.', 2: '"am" tidak diikuti V1 aktif "stay".', 3: '"was" tidak diikuti V1 aktif "stay".' } },
+      { topicKey: 'simple_past', q: 'Bentuk V2 dari kata "speak" adalah...', opts: ['speaked', 'spoke', 'spoken', 'speaking'], ans: 1, answerText: 'spoke', reasonRight: '"speak" adalah irregular verb dengan urutan speak – spoke – spoken.', reasonWrong: { 0: '"speaked" tidak baku.', 2: '"spoken" adalah V3.', 3: '"speaking" adalah V-ing.' } },
+      { topicKey: 'quantifiers', q: 'There is ___ water in the bottle.', opts: ['many', 'a few', 'a little', 'several'], ans: 2, answerText: 'a little', reasonRight: '"water" adalah uncountable noun sehingga memakai "a little".', reasonWrong: { 0: '"many" untuk countable jamak.', 1: '"a few" untuk countable jamak.', 3: '"several" untuk countable jamak.' } },
+      { topicKey: 'pronoun', q: 'Manakah yang termasuk Pronoun (kata ganti)?', opts: ['Beautiful', 'They', 'Walk', 'Garden'], ans: 1, answerText: 'They', reasonRight: '"They" adalah pronoun (kata ganti subjek jamak).', reasonWrong: { 0: '"Beautiful" adalah adjective.', 2: '"Walk" adalah verb.', 3: '"Garden" adalah noun.' } },
+      { topicKey: 'past_continuous', q: 'She ___ watching TV when I called.', opts: ['is', 'are', 'was', 'were'], ans: 2, answerText: 'was', reasonRight: 'Past Continuous dengan subjek tunggal "She" memakai "was + V-ing".', reasonWrong: { 0: '"is" untuk Present, bukan konteks lampau "called".', 1: '"are" untuk Present jamak.', 3: '"were" untuk subjek jamak.' } },
+      { topicKey: 'question_words', q: '___ do you live?', opts: ['What', 'Who', 'Where', 'Why'], ans: 2, answerText: 'Where', reasonRight: '"Where" digunakan untuk menanyakan lokasi/tempat.', reasonWrong: { 0: '"What" menanyakan benda/hal.', 1: '"Who" menanyakan orang.', 3: '"Why" menanyakan alasan.' } },
+      { topicKey: 'verb', q: 'Bentuk V3 dari kata "see" adalah...', opts: ['saw', 'seen', 'seeing', 'sees'], ans: 1, answerText: 'seen', reasonRight: 'Perubahan irregular verb "see" adalah see – saw – seen.', reasonWrong: { 0: '"saw" adalah V2.', 2: '"seeing" adalah V-ing.', 3: '"sees" adalah V1 + s.' } },
+      { topicKey: 'conjunction', q: 'I was tired, ___ I went to bed early.', opts: ['because', 'but', 'so', 'or'], ans: 2, answerText: 'so', reasonRight: 'Conjunction "so" menyatakan akibat/hasil dari rasa lelah.', reasonWrong: { 0: '"because" menyatakan sebab.', 1: '"but" menyatakan pertentangan.', 3: '"or" menyatakan pilihan.' } },
+      { topicKey: 'degrees_of_comparison', q: 'Mount Everest is the ___ mountain in the world.', opts: ['high', 'higher', 'highest', 'more high'], ans: 2, answerText: 'highest', reasonRight: 'Superlative untuk adjective pendek "high" memakai the + -est.', reasonWrong: { 0: '"high" bentuk dasar.', 1: '"higher" untuk membandingkan dua hal.', 3: '"more high" tidak baku.' } },
+      { topicKey: 'tobe', q: 'They ___ not here yesterday.', opts: ['was', 'were', 'are', 'is'], ans: 1, answerText: 'were', reasonRight: 'Subjek jamak "They" pada Simple Past memakai "were".', reasonWrong: { 0: '"was" untuk subjek tunggal.', 2: '"are" untuk Present, bukan "yesterday".', 3: '"is" untuk Present tunggal.' } },
+      { topicKey: 'question_words', q: '___ she speak English?', opts: ['Do', 'Does', 'Is', 'Are'], ans: 1, answerText: 'Does', reasonRight: 'Pertanyaan Simple Present untuk subjek tunggal "she" memakai "Does".', reasonWrong: { 0: '"Do" untuk I/you/we/they.', 2: '"Is" tidak diikuti V1 aktif "speak".', 3: '"Are" tidak cocok untuk "she".' } },
+      { topicKey: 'adverb', q: 'He speaks very ___.', opts: ['polite', 'politely', 'politeness', 'politer'], ans: 1, answerText: 'politely', reasonRight: 'Adverb "politely" menerangkan cara pada verb "speaks".', reasonWrong: { 0: '"polite" adalah adjective.', 2: '"politeness" adalah noun.', 3: '"politer" adalah comparative adjective.' } },
+      { topicKey: 'simple_past', q: 'Bentuk V2 dari kata "take" adalah...', opts: ['taked', 'took', 'taken', 'taking'], ans: 1, answerText: 'took', reasonRight: '"take" adalah irregular verb dengan urutan take – took – taken.', reasonWrong: { 0: '"taked" tidak baku.', 2: '"taken" adalah V3.', 3: '"taking" adalah V-ing.' } },
+      { topicKey: 'articles', q: 'I want to buy ___ new bag.', opts: ['a', 'an', 'many', 'much'], ans: 0, answerText: 'a', reasonRight: '"new" diawali bunyi konsonan /n/ sehingga memakai "a".', reasonWrong: { 1: '"an" untuk bunyi vokal.', 2: '"many" untuk benda jamak.', 3: '"much" untuk uncountable noun.' } },
+      { topicKey: 'preposition', q: 'We will meet ___ Monday.', opts: ['in', 'on', 'at', 'by'], ans: 1, answerText: 'on', reasonRight: 'Preposition "on" dipakai untuk nama hari dan tanggal.', reasonWrong: { 0: '"in" untuk bulan/tahun.', 2: '"at" untuk jam spesifik.', 3: '"by" berarti batas waktu paling lambat.' } },
+      { topicKey: 'present_perfect', q: 'She has ___ in Jakarta since 2020.', opts: ['live', 'lives', 'lived', 'living'], ans: 2, answerText: 'lived', reasonRight: 'Present Perfect memakai has + V3 ("lived").', reasonWrong: { 0: '"live" adalah V1.', 1: '"lives" adalah Simple Present.', 3: '"living" adalah V-ing.' } },
+      { topicKey: 'simple_past', q: 'I ___ a movie with my family last Sunday.', opts: ['watch', 'watched', 'watching', 'watches'], ans: 1, answerText: 'watched', reasonRight: 'Keterangan "last Sunday" memakai Simple Past (V2 "watched").', reasonWrong: { 0: '"watch" adalah V1.', 2: '"watching" membutuhkan to be.', 3: '"watches" adalah Simple Present tunggal.' } },
+      { topicKey: 'modals', q: '___ you help me carry this box?', opts: ['Can', 'Are', 'Is', 'Does'], ans: 0, answerText: 'Can', reasonRight: 'Modal "Can" dipakai untuk meminta bantuan atau menyatakan kemampuan.', reasonWrong: { 1: '"Are" tidak diikuti V1 aktif "help".', 2: '"Is" tidak cocok untuk subjek "you".', 3: '"Does" tidak cocok untuk subjek "you".' } },
+      { topicKey: 'present_continuous', q: 'The children ___ playing in the yard now.', opts: ['am', 'is', 'are', 'was'], ans: 2, answerText: 'are', reasonRight: 'Subjek jamak "The children" pada Present Continuous memakai "are".', reasonWrong: { 0: '"am" hanya untuk "I".', 1: '"is" untuk subjek tunggal.', 3: '"was" untuk waktu lampau tunggal.' } },
+      { topicKey: 'adjective', q: 'This coffee is too ___ to drink.', opts: ['hot', 'hots', 'hotly', 'hottest'], ans: 0, answerText: 'hot', reasonRight: 'Setelah "to be + too", gunakan adjective dasar "hot".', reasonWrong: { 1: '"hots" bukan bentuk jamak yang baku untuk adjective.', 2: '"hotly" adalah adverb, bukan sifat suhu.', 3: '"hottest" adalah superlative.' } },
+      { topicKey: 'verb', q: 'Bentuk V3 dari kata "write" adalah...', opts: ['wrote', 'written', 'writes', 'writing'], ans: 1, answerText: 'written', reasonRight: 'Perubahan irregular verb "write" adalah write – wrote – written.', reasonWrong: { 0: '"wrote" adalah V2.', 2: '"writes" adalah V1 + s.', 3: '"writing" adalah V-ing.' } }
     ];
 
     let quizSession = [];
@@ -3749,41 +3782,41 @@
 
     // GAME 2: RAKIT KALIMAT (35 SOAL UNIK - PENJELASAN DIPERJELAS & AKURAT)
     const buildPool = [
-      { hint: 'Saya membaca sebuah buku.', words: ['I', 'read', 'a', 'book.'], reasonRight: 'Pola S-V-O: subjek "I" + verb "read" + objek "a book".', reasonWrong: 'Susun sesuai pola S-V-O: subjek "I" di awal, diikuti kata kerja "read", lalu objek "a book".' },
-      { hint: 'Dia (perempuan) suka apel.', words: ['She', 'likes', 'apples.'], reasonRight: 'Subjek tunggal "She" pada Simple Present memakai "likes" + objek jamak "apples".', reasonWrong: 'Pastikan subjek "She" diikuti verb tunggal "likes", lalu objek "apples".' },
-      { hint: 'Kami pergi ke sekolah.', words: ['We', 'go', 'to', 'school.'], reasonRight: 'Subjek "We" memakai V1 "go" diikuti keterangan tujuan "to school".', reasonWrong: 'Urutan yang benar: subjek "We" + verb "go" + preposisi tujuan "to school".' },
-      { hint: 'Kucing itu tidur di atas meja.', words: ['The', 'cat', 'sleeps', 'on', 'the', 'table.'], reasonRight: 'Subjek tunggal "The cat" memakai "sleeps" dan preposition "on" untuk permukaan meja.', reasonWrong: 'Susun subjek "The cat", verb "sleeps", lalu keterangan tempat "on the table".' },
-      { hint: 'Mereka bermain sepak bola kemarin.', words: ['They', 'played', 'football', 'yesterday.'], reasonRight: 'Keterangan "yesterday" memakai Simple Past (V2 "played") dengan pola S-V-O-T.', reasonWrong: 'Letakkan subjek "They", V2 lampau "played", objek "football", lalu waktu "yesterday".' },
-      { hint: 'Saya minum air hangat.', words: ['I', 'drink', 'warm', 'water.'], reasonRight: 'Adjective "warm" diletakkan sebelum noun "water" pada posisi objek.', reasonWrong: 'Dalam bahasa Inggris, kata sifat "warm" berada sebelum kata benda "water".' },
-      { hint: 'Dia (laki-laki) berlari dengan cepat.', words: ['He', 'runs', 'quickly.'], reasonRight: 'Subjek tunggal "He" memakai "runs" dan adverb cara "quickly" di akhir.', reasonWrong: 'Gunakan urutan subjek "He", verb "runs", lalu adverb "quickly".' },
-      { hint: 'Ivy sedang membaca buku sekarang.', words: ['Ivy', 'is', 'reading', 'a', 'book', 'now.'], reasonRight: 'Present Continuous memakai pola S + is + V-ing ("reading") + objek + "now".', reasonWrong: 'Susun subjek "Ivy" + to be "is" + V-ing "reading" + objek "a book" + "now".' },
-      { hint: 'Kami akan mengunjungi nenek besok.', words: ['We', 'will', 'visit', 'grandma', 'tomorrow.'], reasonRight: 'Simple Future memakai pola S + will + V1 ("visit") + objek + "tomorrow".', reasonWrong: 'Setelah "will" gunakan V1 "visit", lalu objek "grandma" dan keterangan "tomorrow".' },
-      { hint: 'Dia makan nasi goreng pagi ini.', words: ['She', 'ate', 'fried', 'rice', 'this', 'morning.'], reasonRight: 'Konteks lampau "this morning" memakai V2 "ate" + frasa benda "fried rice".', reasonWrong: 'Letakkan subjek "She", V2 "ate", objek "fried rice", lalu keterangan waktu.' },
-      { hint: 'Saya punya banyak teman.', words: ['I', 'have', 'many', 'friends.'], reasonRight: 'Quantifier "many" dipakai untuk countable noun jamak "friends".', reasonWrong: 'Susun subjek "I", verb "have", lalu quantifier + objek "many friends".' },
-      { hint: 'Burung-burung terbang di langit.', words: ['Birds', 'fly', 'in', 'the', 'sky.'], reasonRight: 'Subjek jamak "Birds" memakai V1 "fly" + keterangan tempat "in the sky".', reasonWrong: 'Urutan yang tepat: subjek "Birds" + verb "fly" + lokasi "in the sky".' },
-      { hint: 'Kamu sebaiknya istirahat sekarang.', words: ['You', 'should', 'rest', 'now.'], reasonRight: 'Modal "should" diikuti V1 murni "rest" + keterangan waktu "now".', reasonWrong: 'Setelah modal "should", langsung pakai V1 "rest" tanpa tambahan -s/-ed.' },
-      { hint: 'Mereka sedang belajar di perpustakaan.', words: ['They', 'are', 'studying', 'in', 'the', 'library.'], reasonRight: 'Subjek jamak "They" memakai "are + studying" + lokasi "in the library".', reasonWrong: 'Gunakan "They are studying" lalu tempat "in the library".' },
-      { hint: 'Ayah saya bekerja di kantor.', words: ['My', 'father', 'works', 'in', 'an', 'office.'], reasonRight: 'Subjek tunggal "My father" memakai "works" dan artikel "an" sebelum "office".', reasonWrong: 'Susun subjek "My father", verb "works", lalu "in an office".' },
-      { hint: 'Kami membeli dua apel merah.', words: ['We', 'bought', 'two', 'red', 'apples.'], reasonRight: 'Jumlah "two" dan warna "red" berada sebelum noun jamak "apples".', reasonWrong: 'Urutan frasa benda: jumlah "two" + warna "red" + benda "apples".' },
-      { hint: 'Dia tersenyum dengan ramah.', words: ['She', 'smiles', 'kindly.'], reasonRight: 'Subjek tunggal "She" memakai "smiles" dan adverb cara "kindly".', reasonWrong: 'Susun subjek "She", verb "smiles", lalu adverb "kindly".' },
-      { hint: 'Saya sudah menyelesaikan PR saya.', words: ['I', 'have', 'finished', 'my', 'homework.'], reasonRight: 'Present Perfect memakai pola have + V3 ("finished") + objek "my homework".', reasonWrong: 'Gunakan pola "I have finished" diikuti objek "my homework".' },
-      { hint: 'Kue itu dimakan oleh Ivy.', words: ['The', 'cake', 'was', 'eaten', 'by', 'Ivy.'], reasonRight: 'Passive Voice memakai pola was + V3 ("eaten") + pelaku "by Ivy".', reasonWrong: 'Kalimat pasif memakai "was eaten" lalu pelaku "by Ivy".' },
-      { hint: 'Jika hujan, saya akan di rumah.', words: ['If', 'it', 'rains,', 'I', 'will', 'stay', 'home.'], reasonRight: 'First Conditional memakai klausa syarat "If it rains," + hasil "I will stay home".', reasonWrong: 'Letakkan klausa syarat "If it rains," di depan, lalu hasil "I will stay home".' },
-      { hint: 'Dia menulis surat tadi malam.', words: ['He', 'wrote', 'a', 'letter', 'last', 'night.'], reasonRight: 'Keterangan "last night" memakai V2 "wrote" + objek "a letter".', reasonWrong: 'Susun subjek "He", V2 "wrote", objek "a letter", lalu "last night".' },
-      { hint: 'Kami mendengarkan musik bersama.', words: ['We', 'listen', 'to', 'music', 'together.'], reasonRight: 'Verb "listen" berpasangan dengan preposition "to" sebelum objek "music".', reasonWrong: 'Gunakan frasa "listen to music" lalu adverb "together".' },
-      { hint: 'Rumah itu sangat besar.', words: ['That', 'house', 'is', 'very', 'big.'], reasonRight: 'Subjek tunggal "That house" + to be "is" + adverb "very" + adjective "big".', reasonWrong: 'Urutan yang benar: subjek "That house" + "is" + "very big".' },
-      { hint: 'Saya tidak tahu jawabannya.', words: ['I', 'do', 'not', 'know', 'the', 'answer.'], reasonRight: 'Kalimat negatif Simple Present memakai "do not" + V1 "know" + objek.', reasonWrong: 'Gunakan pola negatif "I do not know" lalu objek "the answer".' },
-      { hint: 'Mereka tiba pagi ini.', words: ['They', 'arrived', 'this', 'morning.'], reasonRight: 'Keterangan waktu lampau "this morning" memakai V2 "arrived".', reasonWrong: 'Susun subjek "They", V2 "arrived", lalu "this morning".' },
-      { hint: 'Adik saya bisa berenang.', words: ['My', 'brother', 'can', 'swim.'], reasonRight: 'Modal "can" menyatakan kemampuan dan diikuti V1 "swim".', reasonWrong: 'Letakkan modal "can" sebelum V1 "swim".' },
-      { hint: 'Dia membuat secangkir kopi panas.', words: ['She', 'made', 'a', 'cup', 'of', 'hot', 'coffee.'], reasonRight: 'Urutan tepat: subjek "She" + V2 "made" + frasa benda "a cup of hot coffee".', reasonWrong: 'Susun "She made" diikuti "a cup of hot coffee".' },
-      { hint: 'Kami duduk di bawah pohon.', words: ['We', 'sat', 'under', 'a', 'tree.'], reasonRight: 'Preposition "under" menunjukkan posisi di bawah pohon.', reasonWrong: 'Gunakan subjek "We", verb "sat", lalu posisi "under a tree".' },
-      { hint: 'Dia membuka jendela kamar.', words: ['He', 'opened', 'the', 'bedroom', 'window.'], reasonRight: 'Pola S-V-O: "He" + "opened" + objek "the bedroom window".', reasonWrong: 'Susun subjek "He", verb "opened", lalu objek "the bedroom window".' },
-      { hint: 'Saya selalu sarapan tepat waktu.', words: ['I', 'always', 'have', 'breakfast', 'on', 'time.'], reasonRight: 'Adverb frekuensi "always" diletakkan sebelum verb "have".', reasonWrong: 'Letakkan "always" sebelum verb "have", lalu "breakfast on time".' },
-      { hint: 'Mereka menonton film tadi malam.', words: ['They', 'watched', 'a', 'movie', 'last', 'night.'], reasonRight: 'Simple Past memakai V2 "watched" untuk kejadian "last night".', reasonWrong: 'Susun "They watched" + objek "a movie" + "last night".' },
-      { hint: 'Guru kami menjelaskan pelajaran dengan jelas.', words: ['Our', 'teacher', 'explains', 'the', 'lesson', 'clearly.'], reasonRight: 'Subjek tunggal "Our teacher" memakai "explains" + objek + adverb "clearly".', reasonWrong: 'Gunakan "Our teacher explains" + "the lesson" + "clearly".' },
-      { hint: 'Saya akan meneleponmu nanti.', words: ['I', 'will', 'call', 'you', 'later.'], reasonRight: 'Simple Future memakai "will + call" + objek "you" + "later".', reasonWrong: 'Susun "I will call you later".' },
-      { hint: 'Anjing itu menggonggong keras.', words: ['The', 'dog', 'barked', 'loudly.'], reasonRight: 'Subjek "The dog" + V2 "barked" + adverb cara "loudly".', reasonWrong: 'Gunakan urutan "The dog barked loudly".' },
-      { hint: 'Kami bertemu di taman kota.', words: ['We', 'met', 'at', 'the', 'park.'], reasonRight: 'Preposition "at" dipakai untuk titik lokasi pertemuan.', reasonWrong: 'Susun "We met at the park".' }
+      { topicKey: 'sentence_patterns', hint: 'Saya membaca sebuah buku.', words: ['I', 'read', 'a', 'book.'], reasonRight: 'Pola S-V-O: subjek "I" + verb "read" + objek "a book".', reasonWrong: 'Susun sesuai pola S-V-O: subjek "I" di awal, diikuti kata kerja "read", lalu objek "a book".' },
+      { topicKey: 'subject_verb_agreement', hint: 'Dia (perempuan) suka apel.', words: ['She', 'likes', 'apples.'], reasonRight: 'Subjek tunggal "She" pada Simple Present memakai "likes" + objek jamak "apples".', reasonWrong: 'Pastikan subjek "She" diikuti verb tunggal "likes", lalu objek "apples".' },
+      { topicKey: 'simple_present', hint: 'Kami pergi ke sekolah.', words: ['We', 'go', 'to', 'school.'], reasonRight: 'Subjek "We" memakai V1 "go" diikuti keterangan tujuan "to school".', reasonWrong: 'Urutan yang benar: subjek "We" + verb "go" + preposisi tujuan "to school".' },
+      { topicKey: 'preposition', hint: 'Kucing itu tidur di atas meja.', words: ['The', 'cat', 'sleeps', 'on', 'the', 'table.'], reasonRight: 'Subjek tunggal "The cat" memakai "sleeps" dan preposition "on" untuk permukaan meja.', reasonWrong: 'Susun subjek "The cat", verb "sleeps", lalu keterangan tempat "on the table".' },
+      { topicKey: 'simple_past', hint: 'Mereka bermain sepak bola kemarin.', words: ['They', 'played', 'football', 'yesterday.'], reasonRight: 'Keterangan "yesterday" memakai Simple Past (V2 "played") dengan pola S-V-O-T.', reasonWrong: 'Letakkan subjek "They", V2 lampau "played", objek "football", lalu waktu "yesterday".' },
+      { topicKey: 'adjective', hint: 'Saya minum air hangat.', words: ['I', 'drink', 'warm', 'water.'], reasonRight: 'Adjective "warm" diletakkan sebelum noun "water" pada posisi objek.', reasonWrong: 'Dalam bahasa Inggris, kata sifat "warm" berada sebelum kata benda "water".' },
+      { topicKey: 'adverb', hint: 'Dia (laki-laki) berlari dengan cepat.', words: ['He', 'runs', 'quickly.'], reasonRight: 'Subjek tunggal "He" memakai "runs" dan adverb cara "quickly" di akhir.', reasonWrong: 'Gunakan urutan subjek "He", verb "runs", lalu adverb "quickly".' },
+      { topicKey: 'present_continuous', hint: 'Ivy sedang membaca buku sekarang.', words: ['Ivy', 'is', 'reading', 'a', 'book', 'now.'], reasonRight: 'Present Continuous memakai pola S + is + V-ing ("reading") + objek + "now".', reasonWrong: 'Susun subjek "Ivy" + to be "is" + V-ing "reading" + objek "a book" + "now".' },
+      { topicKey: 'simple_future', hint: 'Kami akan mengunjungi nenek besok.', words: ['We', 'will', 'visit', 'grandma', 'tomorrow.'], reasonRight: 'Simple Future memakai pola S + will + V1 ("visit") + objek + "tomorrow".', reasonWrong: 'Setelah "will" gunakan V1 "visit", lalu objek "grandma" dan keterangan "tomorrow".' },
+      { topicKey: 'simple_past', hint: 'Dia makan nasi goreng pagi ini.', words: ['She', 'ate', 'fried', 'rice', 'this', 'morning.'], reasonRight: 'Konteks lampau "this morning" memakai V2 "ate" + frasa benda "fried rice".', reasonWrong: 'Letakkan subjek "She", V2 "ate", objek "fried rice", lalu keterangan waktu.' },
+      { topicKey: 'quantifiers', hint: 'Saya punya banyak teman.', words: ['I', 'have', 'many', 'friends.'], reasonRight: 'Quantifier "many" dipakai untuk countable noun jamak "friends".', reasonWrong: 'Susun subjek "I", verb "have", lalu quantifier + objek "many friends".' },
+      { topicKey: 'sentence_patterns', hint: 'Burung-burung terbang di langit.', words: ['Birds', 'fly', 'in', 'the', 'sky.'], reasonRight: 'Subjek jamak "Birds" memakai V1 "fly" + keterangan tempat "in the sky".', reasonWrong: 'Urutan yang tepat: subjek "Birds" + verb "fly" + lokasi "in the sky".' },
+      { topicKey: 'modals', hint: 'Kamu sebaiknya istirahat sekarang.', words: ['You', 'should', 'rest', 'now.'], reasonRight: 'Modal "should" diikuti V1 murni "rest" + keterangan waktu "now".', reasonWrong: 'Setelah modal "should", langsung pakai V1 "rest" tanpa tambahan -s/-ed.' },
+      { topicKey: 'present_continuous', hint: 'Mereka sedang belajar di perpustakaan.', words: ['They', 'are', 'studying', 'in', 'the', 'library.'], reasonRight: 'Subjek jamak "They" memakai "are + studying" + lokasi "in the library".', reasonWrong: 'Gunakan "They are studying" lalu tempat "in the library".' },
+      { topicKey: 'articles', hint: 'Ayah saya bekerja di kantor.', words: ['My', 'father', 'works', 'in', 'an', 'office.'], reasonRight: 'Subjek tunggal "My father" memakai "works" dan artikel "an" sebelum "office".', reasonWrong: 'Susun subjek "My father", verb "works", lalu "in an office".' },
+      { topicKey: 'adjective', hint: 'Kami membeli dua apel merah.', words: ['We', 'bought', 'two', 'red', 'apples.'], reasonRight: 'Jumlah "two" dan warna "red" berada sebelum noun jamak "apples".', reasonWrong: 'Urutan frasa benda: jumlah "two" + warna "red" + benda "apples".' },
+      { topicKey: 'adverb', hint: 'Dia tersenyum dengan ramah.', words: ['She', 'smiles', 'kindly.'], reasonRight: 'Subjek tunggal "She" memakai "smiles" dan adverb cara "kindly".', reasonWrong: 'Susun subjek "She", verb "smiles", lalu adverb "kindly".' },
+      { topicKey: 'present_perfect', hint: 'Saya sudah menyelesaikan PR saya.', words: ['I', 'have', 'finished', 'my', 'homework.'], reasonRight: 'Present Perfect memakai pola have + V3 ("finished") + objek "my homework".', reasonWrong: 'Gunakan pola "I have finished" diikuti objek "my homework".' },
+      { topicKey: 'passive_voice', hint: 'Kue itu dimakan oleh Ivy.', words: ['The', 'cake', 'was', 'eaten', 'by', 'Ivy.'], reasonRight: 'Passive Voice memakai pola was + V3 ("eaten") + pelaku "by Ivy".', reasonWrong: 'Kalimat pasif memakai "was eaten" lalu pelaku "by Ivy".' },
+      { topicKey: 'conditionals', hint: 'Jika hujan, saya akan di rumah.', words: ['If', 'it', 'rains,', 'I', 'will', 'stay', 'home.'], reasonRight: 'First Conditional memakai klausa syarat "If it rains," + hasil "I will stay home".', reasonWrong: 'Letakkan klausa syarat "If it rains," di depan, lalu hasil "I will stay home".' },
+      { topicKey: 'simple_past', hint: 'Dia menulis surat tadi malam.', words: ['He', 'wrote', 'a', 'letter', 'last', 'night.'], reasonRight: 'Keterangan "last night" memakai V2 "wrote" + objek "a letter".', reasonWrong: 'Susun subjek "He", V2 "wrote", objek "a letter", lalu "last night".' },
+      { topicKey: 'preposition', hint: 'Kami mendengarkan musik bersama.', words: ['We', 'listen', 'to', 'music', 'together.'], reasonRight: 'Verb "listen" berpasangan dengan preposition "to" sebelum objek "music".', reasonWrong: 'Gunakan frasa "listen to music" lalu adverb "together".' },
+      { topicKey: 'tobe', hint: 'Rumah itu sangat besar.', words: ['That', 'house', 'is', 'very', 'big.'], reasonRight: 'Subjek tunggal "That house" + to be "is" + adverb "very" + adjective "big".', reasonWrong: 'Urutan yang benar: subjek "That house" + "is" + "very big".' },
+      { topicKey: 'simple_present', hint: 'Saya tidak tahu jawabannya.', words: ['I', 'do', 'not', 'know', 'the', 'answer.'], reasonRight: 'Kalimat negatif Simple Present memakai "do not" + V1 "know" + objek.', reasonWrong: 'Gunakan pola negatif "I do not know" lalu objek "the answer".' },
+      { topicKey: 'simple_past', hint: 'Mereka tiba pagi ini.', words: ['They', 'arrived', 'this', 'morning.'], reasonRight: 'Keterangan waktu lampau "this morning" memakai V2 "arrived".', reasonWrong: 'Susun subjek "They", V2 "arrived", lalu "this morning".' },
+      { topicKey: 'modals', hint: 'Adik saya bisa berenang.', words: ['My', 'brother', 'can', 'swim.'], reasonRight: 'Modal "can" menyatakan kemampuan dan diikuti V1 "swim".', reasonWrong: 'Letakkan modal "can" sebelum V1 "swim".' },
+      { topicKey: 'sentence_patterns', hint: 'Dia membuat secangkir kopi panas.', words: ['She', 'made', 'a', 'cup', 'of', 'hot', 'coffee.'], reasonRight: 'Urutan tepat: subjek "She" + V2 "made" + frasa benda "a cup of hot coffee".', reasonWrong: 'Susun "She made" diikuti "a cup of hot coffee".' },
+      { topicKey: 'preposition', hint: 'Kami duduk di bawah pohon.', words: ['We', 'sat', 'under', 'a', 'tree.'], reasonRight: 'Preposition "under" menunjukkan posisi di bawah pohon.', reasonWrong: 'Gunakan subjek "We", verb "sat", lalu posisi "under a tree".' },
+      { topicKey: 'sentence_patterns', hint: 'Dia membuka jendela kamar.', words: ['He', 'opened', 'the', 'bedroom', 'window.'], reasonRight: 'Pola S-V-O: "He" + "opened" + objek "the bedroom window".', reasonWrong: 'Susun subjek "He", verb "opened", lalu objek "the bedroom window".' },
+      { topicKey: 'adverb', hint: 'Saya selalu sarapan tepat waktu.', words: ['I', 'always', 'have', 'breakfast', 'on', 'time.'], reasonRight: 'Adverb frekuensi "always" diletakkan sebelum verb "have".', reasonWrong: 'Letakkan "always" sebelum verb "have", lalu "breakfast on time".' },
+      { topicKey: 'simple_past', hint: 'Mereka menonton film tadi malam.', words: ['They', 'watched', 'a', 'movie', 'last', 'night.'], reasonRight: 'Simple Past memakai V2 "watched" untuk kejadian "last night".', reasonWrong: 'Susun "They watched" + objek "a movie" + "last night".' },
+      { topicKey: 'adverb', hint: 'Guru kami menjelaskan pelajaran dengan jelas.', words: ['Our', 'teacher', 'explains', 'the', 'lesson', 'clearly.'], reasonRight: 'Subjek tunggal "Our teacher" memakai "explains" + objek + adverb "clearly".', reasonWrong: 'Gunakan "Our teacher explains" + "the lesson" + "clearly".' },
+      { topicKey: 'simple_future', hint: 'Saya akan meneleponmu nanti.', words: ['I', 'will', 'call', 'you', 'later.'], reasonRight: 'Simple Future memakai "will + call" + objek "you" + "later".', reasonWrong: 'Susun "I will call you later".' },
+      { topicKey: 'adverb', hint: 'Anjing itu menggonggong keras.', words: ['The', 'dog', 'barked', 'loudly.'], reasonRight: 'Subjek "The dog" + V2 "barked" + adverb cara "loudly".', reasonWrong: 'Gunakan urutan "The dog barked loudly".' },
+      { topicKey: 'preposition', hint: 'Kami bertemu di taman kota.', words: ['We', 'met', 'at', 'the', 'park.'], reasonRight: 'Preposition "at" dipakai untuk titik lokasi pertemuan.', reasonWrong: 'Susun "We met at the park".' }
     ];
 
     let buildSession = [];
@@ -3865,10 +3898,11 @@
         document.getElementById('build-next-btn').style.display = 'block';
       }
       renderFeedback('build-feedback', isCorrect, {
+        topicKey: item.topicKey,
         answerText: target,
         reasonRight: item.reasonRight,
         reasonWrong: item.reasonWrong
-      });
+      }, user);
     }
 
     function prevBuildSentence() {
@@ -3999,41 +4033,41 @@
 
     // GAME 4: DETEKTIF GRAMMAR (35 KASUS UNIK - PENJELASAN DIPERJELAS & AKURAT)
     const detectivePool = [
-      { words: ['She', 'go', 'to', 'school', 'every', 'day.'], wrongIdx: 1, fix: 'goes', reasonRight: 'Subjek tunggal "She" pada Simple Present memakai "goes", bukan "go".' },
-      { words: ['I', 'is', 'very', 'happy', 'today.'], wrongIdx: 1, fix: 'am', reasonRight: 'Subjek "I" selalu berpasangan dengan to be "am", bukan "is".' },
-      { words: ['They', 'was', 'at', 'home', 'yesterday.'], wrongIdx: 1, fix: 'were', reasonRight: 'Subjek jamak "They" pada Simple Past memakai "were", bukan "was".' },
-      { words: ['He', 'can', 'speaks', 'English', 'well.'], wrongIdx: 2, fix: 'speak', reasonRight: 'Setelah modal "can", kata kerja harus bentuk dasar "speak" tanpa -s.' },
-      { words: ['She', 'eat', 'an', 'apple', 'yesterday.'], wrongIdx: 1, fix: 'ate', reasonRight: 'Keterangan "yesterday" memakai V2 "ate", bukan V1 "eat".' },
-      { words: ['I', 'bought', 'a', 'orange', 'yesterday.'], wrongIdx: 2, fix: 'an', reasonRight: '"orange" diawali bunyi vokal sehingga memakai artikel "an", bukan "a".' },
-      { words: ['We', 'has', 'two', 'new', 'books.'], wrongIdx: 1, fix: 'have', reasonRight: 'Subjek jamak "We" memakai "have", bukan "has".' },
-      { words: ['The', 'boys', 'is', 'playing', 'outside.'], wrongIdx: 2, fix: 'are', reasonRight: 'Subjek jamak "The boys" memakai to be "are", bukan "is".' },
-      { words: ['She', 'did', 'not', 'went', 'to', 'work.'], wrongIdx: 3, fix: 'go', reasonRight: 'Setelah "did not", kata kerja kembali ke V1 "go", bukan V2 "went".' },
-      { words: ['He', 'is', 'taller', 'then', 'his', 'friend.'], wrongIdx: 3, fix: 'than', reasonRight: 'Perbandingan memakai kata "than", bukan "then".' },
-      { words: ['I', 'have', 'saw', 'that', 'movie.'], wrongIdx: 2, fix: 'seen', reasonRight: 'Present Perfect memakai V3 "seen" setelah "have", bukan V2 "saw".' },
-      { words: ['They', 'likes', 'drinking', 'hot', 'tea.'], wrongIdx: 1, fix: 'like', reasonRight: 'Subjek jamak "They" memakai V1 "like" tanpa -s.' },
-      { words: ['My', 'sister', 'are', 'a', 'nurse.'], wrongIdx: 2, fix: 'is', reasonRight: 'Subjek tunggal "My sister" memakai to be "is", bukan "are".' },
-      { words: ['We', 'will', 'goes', 'to', 'Bali', 'soon.'], wrongIdx: 2, fix: 'go', reasonRight: 'Setelah modal "will", gunakan V1 "go", bukan "goes".' },
-      { words: ['She', 'walk', 'slowly', 'every', 'morning.'], wrongIdx: 1, fix: 'walks', reasonRight: 'Subjek tunggal "She" pada Simple Present memakai "walks".' },
-      { words: ['There', 'is', 'many', 'apples', 'here.'], wrongIdx: 1, fix: 'are', reasonRight: 'Benda jamak "many apples" berpasangan dengan "are", bukan "is".' },
-      { words: ['I', 'am', 'agree', 'with', 'you.'], wrongIdx: 1, fix: '(hapus am)', reasonRight: '"agree" sudah merupakan verb aktif sehingga tidak perlu didahului "am".' },
-      { words: ['He', 'writed', 'a', 'letter', 'last', 'week.'], wrongIdx: 1, fix: 'wrote', reasonRight: '"write" adalah irregular verb; bentuk V2-nya "wrote", bukan "writed".' },
-      { words: ['She', 'must', 'studies', 'harder', 'today.'], wrongIdx: 2, fix: 'study', reasonRight: 'Setelah modal "must", kata kerja harus bentuk dasar "study".' },
-      { words: ['We', 'met', 'on', '7', 'AM.'], wrongIdx: 2, fix: 'at', reasonRight: 'Jam spesifik memakai preposition "at", bukan "on".' },
-      { words: ['The', 'cat', 'drink', 'milk', 'every', 'night.'], wrongIdx: 2, fix: 'drinks', reasonRight: 'Subjek tunggal "The cat" memakai "drinks" pada Simple Present.' },
-      { words: ['I', 'am', 'read', 'a', 'book', 'now.'], wrongIdx: 2, fix: 'reading', reasonRight: 'Present Continuous memakai pola am + V-ing ("reading"), bukan "read".' },
-      { words: ['They', 'has', 'finished', 'their', 'project.'], wrongIdx: 1, fix: 'have', reasonRight: 'Subjek jamak "They" memakai "have", bukan "has".' },
-      { words: ['She', 'is', 'more', 'smart', 'than', 'me.'], wrongIdx: 2, fix: 'smarter', reasonRight: 'Kata sifat pendek "smart" memakai bentuk comparative "smarter", bukan "more smart".' },
-      { words: ['Do', 'he', 'play', 'guitar', 'well?'], wrongIdx: 0, fix: 'Does', reasonRight: 'Pertanyaan Simple Present untuk subjek tunggal "he" memakai "Does".' },
-      { words: ['I', 'sleeped', 'early', 'last', 'night.'], wrongIdx: 1, fix: 'slept', reasonRight: '"sleep" adalah irregular verb; bentuk V2-nya "slept", bukan "sleeped".' },
-      { words: ['We', 'will', 'stay', 'at', 'Monday.'], wrongIdx: 3, fix: 'on', reasonRight: 'Nama hari memakai preposition "on", bukan "at".' },
-      { words: ['The', 'book', 'were', 'on', 'the', 'table.'], wrongIdx: 2, fix: 'was', reasonRight: 'Subjek tunggal "The book" memakai to be lampau "was", bukan "were".' },
-      { words: ['She', 'speaks', 'very', 'polite.'], wrongIdx: 3, fix: 'politely', reasonRight: 'Untuk menerangkan verb "speaks", gunakan adverb "politely", bukan adjective "polite".' },
-      { words: ['I', 'did', 'not', 'saw', 'him.'], wrongIdx: 3, fix: 'see', reasonRight: 'Setelah "did not", kata kerja kembali ke V1 "see", bukan V2 "saw".' },
-      { words: ['They', 'are', 'go', 'to', 'market.'], wrongIdx: 2, fix: 'going', reasonRight: 'Setelah "are", gunakan V-ing "going" (atau hapus "are" untuk Simple Present).' },
-      { words: ['A', 'elephant', 'is', 'very', 'big.'], wrongIdx: 0, fix: 'An', reasonRight: '"elephant" diawali bunyi vokal sehingga memakai artikel "An", bukan "A".' },
-      { words: ['He', 'don\'t', 'know', 'the', 'answer.'], wrongIdx: 1, fix: 'doesn\'t', reasonRight: 'Subjek tunggal "He" memakai "doesn\'t", bukan "don\'t".' },
-      { words: ['We', 'have', 'a', 'much', 'homework.'], wrongIdx: 2, fix: '(hapus a)', reasonRight: '"homework" adalah uncountable noun sehingga tidak memakai artikel "a".' },
-      { words: ['She', 'was', 'cook', 'dinner', 'at', 'six.'], wrongIdx: 2, fix: 'cooking', reasonRight: 'Past Continuous memakai pola was + V-ing ("cooking"), bukan "cook".' }
+      { topicKey: 'subject_verb_agreement', words: ['She', 'go', 'to', 'school', 'every', 'day.'], wrongIdx: 1, fix: 'goes', reasonRight: 'Subjek tunggal "She" pada Simple Present memakai "goes", bukan "go".' },
+      { topicKey: 'tobe', words: ['I', 'is', 'very', 'happy', 'today.'], wrongIdx: 1, fix: 'am', reasonRight: 'Subjek "I" selalu berpasangan dengan to be "am", bukan "is".' },
+      { topicKey: 'tobe', words: ['They', 'was', 'at', 'home', 'yesterday.'], wrongIdx: 1, fix: 'were', reasonRight: 'Subjek jamak "They" pada Simple Past memakai "were", bukan "was".' },
+      { topicKey: 'modals', words: ['He', 'can', 'speaks', 'English', 'well.'], wrongIdx: 2, fix: 'speak', reasonRight: 'Setelah modal "can", kata kerja harus bentuk dasar "speak" tanpa -s.' },
+      { topicKey: 'simple_past', words: ['She', 'eat', 'an', 'apple', 'yesterday.'], wrongIdx: 1, fix: 'ate', reasonRight: 'Keterangan "yesterday" memakai V2 "ate", bukan V1 "eat".' },
+      { topicKey: 'articles', words: ['I', 'bought', 'a', 'orange', 'yesterday.'], wrongIdx: 2, fix: 'an', reasonRight: '"orange" diawali bunyi vokal sehingga memakai artikel "an", bukan "a".' },
+      { topicKey: 'subject_verb_agreement', words: ['We', 'has', 'two', 'new', 'books.'], wrongIdx: 1, fix: 'have', reasonRight: 'Subjek jamak "We" memakai "have", bukan "has".' },
+      { topicKey: 'tobe', words: ['The', 'boys', 'is', 'playing', 'outside.'], wrongIdx: 2, fix: 'are', reasonRight: 'Subjek jamak "The boys" memakai to be "are", bukan "is".' },
+      { topicKey: 'simple_past', words: ['She', 'did', 'not', 'went', 'to', 'work.'], wrongIdx: 3, fix: 'go', reasonRight: 'Setelah "did not", kata kerja kembali ke V1 "go", bukan V2 "went".' },
+      { topicKey: 'degrees_of_comparison', words: ['He', 'is', 'taller', 'then', 'his', 'friend.'], wrongIdx: 3, fix: 'than', reasonRight: 'Perbandingan memakai kata "than", bukan "then".' },
+      { topicKey: 'present_perfect', words: ['I', 'have', 'saw', 'that', 'movie.'], wrongIdx: 2, fix: 'seen', reasonRight: 'Present Perfect memakai V3 "seen" setelah "have", bukan V2 "saw".' },
+      { topicKey: 'subject_verb_agreement', words: ['They', 'likes', 'drinking', 'hot', 'tea.'], wrongIdx: 1, fix: 'like', reasonRight: 'Subjek jamak "They" memakai V1 "like" tanpa -s.' },
+      { topicKey: 'tobe', words: ['My', 'sister', 'are', 'a', 'nurse.'], wrongIdx: 2, fix: 'is', reasonRight: 'Subjek tunggal "My sister" memakai to be "is", bukan "are".' },
+      { topicKey: 'modals', words: ['We', 'will', 'goes', 'to', 'Bali', 'soon.'], wrongIdx: 2, fix: 'go', reasonRight: 'Setelah modal "will", gunakan V1 "go", bukan "goes".' },
+      { topicKey: 'simple_present', words: ['She', 'walk', 'slowly', 'every', 'morning.'], wrongIdx: 1, fix: 'walks', reasonRight: 'Subjek tunggal "She" pada Simple Present memakai "walks".' },
+      { topicKey: 'subject_verb_agreement', words: ['There', 'is', 'many', 'apples', 'here.'], wrongIdx: 1, fix: 'are', reasonRight: 'Benda jamak "many apples" berpasangan dengan "are", bukan "is".' },
+      { topicKey: 'tobe', words: ['I', 'am', 'agree', 'with', 'you.'], wrongIdx: 1, fix: '(hapus am)', reasonRight: '"agree" sudah merupakan verb aktif sehingga tidak perlu didahului "am".' },
+      { topicKey: 'simple_past', words: ['He', 'writed', 'a', 'letter', 'last', 'week.'], wrongIdx: 1, fix: 'wrote', reasonRight: '"write" adalah irregular verb; bentuk V2-nya "wrote", bukan "writed".' },
+      { topicKey: 'modals', words: ['She', 'must', 'studies', 'harder', 'today.'], wrongIdx: 2, fix: 'study', reasonRight: 'Setelah modal "must", kata kerja harus bentuk dasar "study".' },
+      { topicKey: 'preposition', words: ['We', 'met', 'on', '7', 'AM.'], wrongIdx: 2, fix: 'at', reasonRight: 'Jam spesifik memakai preposition "at", bukan "on".' },
+      { topicKey: 'simple_present', words: ['The', 'cat', 'drink', 'milk', 'every', 'night.'], wrongIdx: 2, fix: 'drinks', reasonRight: 'Subjek tunggal "The cat" memakai "drinks" pada Simple Present.' },
+      { topicKey: 'present_continuous', words: ['I', 'am', 'read', 'a', 'book', 'now.'], wrongIdx: 2, fix: 'reading', reasonRight: 'Present Continuous memakai pola am + V-ing ("reading"), bukan "read".' },
+      { topicKey: 'present_perfect', words: ['They', 'has', 'finished', 'their', 'project.'], wrongIdx: 1, fix: 'have', reasonRight: 'Subjek jamak "They" memakai "have", bukan "has".' },
+      { topicKey: 'degrees_of_comparison', words: ['She', 'is', 'more', 'smart', 'than', 'me.'], wrongIdx: 2, fix: 'smarter', reasonRight: 'Kata sifat pendek "smart" memakai bentuk comparative "smarter", bukan "more smart".' },
+      { topicKey: 'question_words', words: ['Do', 'he', 'play', 'guitar', 'well?'], wrongIdx: 0, fix: 'Does', reasonRight: 'Pertanyaan Simple Present untuk subjek tunggal "he" memakai "Does".' },
+      { topicKey: 'simple_past', words: ['I', 'sleeped', 'early', 'last', 'night.'], wrongIdx: 1, fix: 'slept', reasonRight: '"sleep" adalah irregular verb; bentuk V2-nya "slept", bukan "sleeped".' },
+      { topicKey: 'preposition', words: ['We', 'will', 'stay', 'at', 'Monday.'], wrongIdx: 3, fix: 'on', reasonRight: 'Nama hari memakai preposition "on", bukan "at".' },
+      { topicKey: 'tobe', words: ['The', 'book', 'were', 'on', 'the', 'table.'], wrongIdx: 2, fix: 'was', reasonRight: 'Subjek tunggal "The book" memakai to be lampau "was", bukan "were".' },
+      { topicKey: 'adverb', words: ['She', 'speaks', 'very', 'polite.'], wrongIdx: 3, fix: 'politely', reasonRight: 'Untuk menerangkan verb "speaks", gunakan adverb "politely", bukan adjective "polite".' },
+      { topicKey: 'simple_past', words: ['I', 'did', 'not', 'saw', 'him.'], wrongIdx: 3, fix: 'see', reasonRight: 'Setelah "did not", kata kerja kembali ke V1 "see", bukan V2 "saw".' },
+      { topicKey: 'present_continuous', words: ['They', 'are', 'go', 'to', 'market.'], wrongIdx: 2, fix: 'going', reasonRight: 'Setelah "are", gunakan V-ing "going" (atau hapus "are" untuk Simple Present).' },
+      { topicKey: 'articles', words: ['A', 'elephant', 'is', 'very', 'big.'], wrongIdx: 0, fix: 'An', reasonRight: '"elephant" diawali bunyi vokal sehingga memakai artikel "An", bukan "A".' },
+      { topicKey: 'simple_present', words: ['He', 'don\'t', 'know', 'the', 'answer.'], wrongIdx: 1, fix: 'doesn\'t', reasonRight: 'Subjek tunggal "He" memakai "doesn\'t", bukan "don\'t".' },
+      { topicKey: 'quantifiers', words: ['We', 'have', 'a', 'much', 'homework.'], wrongIdx: 2, fix: '(hapus a)', reasonRight: '"homework" adalah uncountable noun sehingga tidak memakai artikel "a".' },
+      { topicKey: 'past_continuous', words: ['She', 'was', 'cook', 'dinner', 'at', 'six.'], wrongIdx: 2, fix: 'cooking', reasonRight: 'Past Continuous memakai pola was + V-ing ("cooking"), bukan "cook".' }
     ];
 
     let detectiveSession = [];
@@ -4078,10 +4112,13 @@
 
       if (recorded !== null) {
         renderFeedback('detective-feedback', recorded === c.wrongIdx, {
+          topicKey: c.topicKey,
           answerText: `${c.words[c.wrongIdx]} → ${c.fix}`,
+          wrongWord: c.words[c.wrongIdx],
+          fix: c.fix,
           reasonRight: c.reasonRight,
           reasonWrong: c.reasonRight
-        });
+        }, c.words[recorded]);
         nextBtn.style.display = 'block';
       }
     }
@@ -4109,10 +4146,13 @@
       });
 
       renderFeedback('detective-feedback', isCorrect, {
+        topicKey: c.topicKey,
         answerText: `${c.words[c.wrongIdx]} → ${c.fix}`,
+        wrongWord: c.words[c.wrongIdx],
+        fix: c.fix,
         reasonRight: c.reasonRight,
         reasonWrong: c.reasonRight
-      });
+      }, c.words[idx]);
       document.getElementById('detective-next-btn').style.display = 'block';
     }
 
